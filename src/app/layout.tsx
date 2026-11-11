@@ -16,7 +16,12 @@ export const metadata: Metadata = {
   title: "Where's My Skincare",
   description: 'Sua rotina de skincare merece esse cuidado a mais.',
   icons: {
-    icon: { url: '/icons/favicon.png', type: 'image/png', sizes: '256x256' },
+    icon: [
+      { url: '/icons/favicon-16.png', type: 'image/png', sizes: '16x16' },
+      { url: '/icons/favicon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/icons/favicon-48.png', type: 'image/png', sizes: '48x48' },
+      { url: '/icons/favicon.png', type: 'image/png', sizes: '256x256' }
+    ],
     apple: '/icons/apple-touch-icon.png'
   },
   appleWebApp: {
