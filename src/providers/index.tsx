@@ -2,6 +2,7 @@
 
 import { AuthProvider } from '@/providers/UserAuthProvider'
 import { OnboardingProvider } from '@/providers/OnboardingProvider'
+import { InstallPromptProvider } from '@/providers/InstallPromptProvider'
 import { ToasterProvider } from '@/providers/ToasterProvider'
 
 interface GlobalProvidersProps {
@@ -12,8 +13,10 @@ export function GlobalProviders({ children }: GlobalProvidersProps) {
   return (
     <AuthProvider>
       <OnboardingProvider>
-        {children}
-        <ToasterProvider />
+        <InstallPromptProvider>
+          {children}
+          <ToasterProvider />
+        </InstallPromptProvider>
       </OnboardingProvider>
     </AuthProvider>
   )
