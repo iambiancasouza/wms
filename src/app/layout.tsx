@@ -3,6 +3,7 @@ import { Inter, Poppins } from 'next/font/google'
 import './globals.css'
 import ClientLayout from '@/components/layout/ClientLayout'
 import { Analytics } from "@vercel/analytics/next"
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
 
 const inter = Inter({ subsets: ['latin'] })
 const poppins = Poppins({
@@ -13,8 +14,34 @@ const poppins = Poppins({
 
 // --- CONFIGURAÇÃO PWA E SEO (SERVER-SIDE) ---
 export const metadata: Metadata = {
-  title: "Where's My Skincare",
-  description: 'Sua rotina de skincare merece esse cuidado a mais.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: '/icons/icon-512x512.png',
+        width: 512,
+        height: 512,
+        alt: `Logo do ${SITE_NAME}`
+      }
+    ]
+  },
+  twitter: {
+    card: 'summary',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/icons/icon-512x512.png']
+  },
   icons: {
     icon: [
       { url: '/icons/favicon-16.png', type: 'image/png', sizes: '16x16' },
