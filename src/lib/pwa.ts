@@ -1,4 +1,4 @@
-export const INSTALL_PROMPT_DELAY_MS = 90 * 1000
+export const INSTALL_PROMPT_DELAY_MS = 60 * 1000
 
 export function isStandaloneDisplay() {
   return (
