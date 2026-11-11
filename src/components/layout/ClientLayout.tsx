@@ -8,13 +8,21 @@ import { BottomNavbar } from '@/components/layout/BottomNavbar'
 import { GlobalProviders } from '@/providers'
 import { useOnboarding } from '@/providers/OnboardingProvider'
 import { useAuth } from '@/providers/UserAuthProvider'
+import { useInstallPromptContext } from '@/providers/InstallPromptProvider'
 import OnboardingModal from '@/components/modals/OnboardingModal'
+import InstallAppModal from '@/components/modals/InstallAppModal'
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const isHome = pathname === '/'
   const { isOpen, openOnboarding, closeOnboarding } = useOnboarding()
   const { profile, isLoggedIn, isLoading } = useAuth()
+  const {
+    isOpen: isInstallPromptOpen,
+    installMode,
+    installApp,
+    dismissInstallPrompt
+  } = useInstallPromptContext()
   const hasShownOnboarding = useRef(false)
 
   useEffect(() => {
@@ -44,6 +52,12 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
       </main>
 
       <OnboardingModal isOpen={isOpen} onCloseAction={closeOnboarding} />
+      <InstallAppModal
+        isOpen={isInstallPromptOpen}
+        installMode={installMode}
+        onInstallAction={installApp}
+        onCloseAction={dismissInstallPrompt}
+      />
       <BottomNavbar />
     </div>
   )
