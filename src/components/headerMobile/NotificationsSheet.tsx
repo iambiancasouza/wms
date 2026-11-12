@@ -2,14 +2,26 @@
 
 import { formatDistanceToNow } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Bell, BellOff, Loader2, Sparkles, X } from 'lucide-react'
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useTransform,
+  type PanInfo
+} from 'framer-motion'
+import { Bell, BellOff, Loader2, Sparkles, Trash2, X } from 'lucide-react'
 import type { Notification } from '@/hooks/useNotifications'
+
+// Distância (px) ou velocidade (px/s) para a esquerda que confirma a exclusão
+const SWIPE_DELETE_DISTANCE = 100
+const SWIPE_DELETE_VELOCITY = 500
 
 interface Props {
   open: boolean
   notifications: Notification[]
   isLoading: boolean
   onCloseAction: () => void
+  onDeleteAction: (notificationId: string) => void
 }
 
 function formatWhen(createdAt: string | null) {
@@ -20,11 +32,88 @@ function formatWhen(createdAt: string | null) {
   })
 }
 
+function NotificationItem({
+  notification,
+  onDeleteAction
+}: {
+  notification: Notification
+  onDeleteAction: (notificationId: string) => void
+}) {
+  const x = useMotionValue(0)
+  // O card vai sumindo conforme é arrastado para a esquerda
+  const opacity = useTransform(x, [-SWIPE_DELETE_DISTANCE * 1.5, 0], [0.3, 1])
+  const Icon = notification.type === 'reminder' ? Bell : Sparkles
+
+  function handleDragEnd(_: unknown, info: PanInfo) {
+    if (
+      info.offset.x < -SWIPE_DELETE_DISTANCE ||
+      info.velocity.x < -SWIPE_DELETE_VELOCITY
+    ) {
+      onDeleteAction(notification.id)
+    }
+  }
+
+  return (
+    <motion.li
+      layout
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ x: '-100%', opacity: 0, transition: { duration: 0.25 } }}
+      transition={{ layout: { duration: 0.25 } }}
+    >
+      <motion.div
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={{ left: 0.8, right: 0 }}
+        onDragEnd={handleDragEnd}
+        style={{ x, opacity, touchAction: 'pan-y' }}
+        className={`flex gap-3 rounded-2xl border px-4 py-3 ${
+          notification.read
+            ? 'border-white/70 bg-white/40'
+            : 'border-[#3a6b4d]/20 bg-white/70 shadow-md'
+        }`}
+      >
+        <div className="w-9 h-9 shrink-0 rounded-full bg-[#3a6b4d]/10 flex items-center justify-center">
+          <Icon className="w-4 h-4 text-[#3a6b4d]" />
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-bold text-[#3a6b4d]">
+              {notification.title}
+            </p>
+
+            <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-2">
+              {!notification.read && (
+                <span className="h-2 w-2 rounded-full bg-[#7eba6b]" />
+              )}
+              <button
+                type="button"
+                onClick={() => onDeleteAction(notification.id)}
+                aria-label={`Apagar notificação: ${notification.title}`}
+                className="p-2 text-gray-400 hover:text-[#3a6b4d] active:scale-90 transition-all"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+          <p className="text-sm text-gray-600">{notification.message}</p>
+          <p className="mt-1 text-[11px] text-gray-400">
+            {formatWhen(notification.created_at)}
+          </p>
+        </div>
+      </motion.div>
+    </motion.li>
+  )
+}
+
 export function NotificationsSheet({
   open,
   notifications,
   isLoading,
-  onCloseAction
+  onCloseAction,
+  onDeleteAction
 }: Props) {
   return (
     <>
@@ -80,42 +169,16 @@ export function NotificationsSheet({
               </p>
             </div>
           ) : (
-            <ul className="space-y-3">
-              {notifications.map(notification => {
-                const Icon = notification.type === 'reminder' ? Bell : Sparkles
-
-                return (
-                  <li
+            <ul className="flex flex-col gap-3">
+              <AnimatePresence initial={false}>
+                {notifications.map(notification => (
+                  <NotificationItem
                     key={notification.id}
-                    className={`flex gap-3 rounded-2xl border px-4 py-3 ${
-                      notification.read
-                        ? 'border-white/70 bg-white/40'
-                        : 'border-[#3a6b4d]/20 bg-white/70 shadow-md'
-                    }`}
-                  >
-                    <div className="w-9 h-9 shrink-0 rounded-full bg-[#3a6b4d]/10 flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-[#3a6b4d]" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-bold text-[#3a6b4d]">
-                          {notification.title}
-                        </p>
-                        {!notification.read && (
-                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#7eba6b]" />
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600">
-                        {notification.message}
-                      </p>
-                      <p className="mt-1 text-[11px] text-gray-400">
-                        {formatWhen(notification.created_at)}
-                      </p>
-                    </div>
-                  </li>
-                )
-              })}
+                    notification={notification}
+                    onDeleteAction={onDeleteAction}
+                  />
+                ))}
+              </AnimatePresence>
             </ul>
           )}
         </div>
