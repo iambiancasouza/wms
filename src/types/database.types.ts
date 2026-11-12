@@ -59,6 +59,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_preferences: {
+        Row: {
+          expiry_reminders: boolean
+          morning_time: string
+          night_time: string
+          routine_reminders: boolean
+          streak_reminders: boolean
+          timezone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          expiry_reminders?: boolean
+          morning_time?: string
+          night_time?: string
+          routine_reminders?: boolean
+          streak_reminders?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          expiry_reminders?: boolean
+          morning_time?: string
+          night_time?: string
+          routine_reminders?: boolean
+          streak_reminders?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string | null
@@ -209,6 +242,60 @@ export type Database = {
           id?: string
           onboarding_completed?: boolean | null
           skin_type?: string[] | null
+        }
+        Relationships: []
+      }
+      push_notification_log: {
+        Row: {
+          id: string
+          kind: string
+          ref_key: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          kind: string
+          ref_key: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          ref_key?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
         }
         Relationships: []
       }
