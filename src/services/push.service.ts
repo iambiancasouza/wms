@@ -35,12 +35,3 @@ export async function deletePushSubscription(endpoint: string) {
 
   if (error) throw error
 }
-
-export async function sendTestPush() {
-  const response = await fetch('/api/push/test', { method: 'POST' })
-
-  if (!response.ok) throw new Error('Erro ao enviar notificação de teste')
-
-  const { delivered } = (await response.json()) as { delivered: number }
-  return delivered
-}
