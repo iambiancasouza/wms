@@ -1,5 +1,4 @@
 import { createClient } from '@/lib/supabase/client'
-import { getCurrentPushSubscription } from '@/lib/pwa'
 
 export async function savePushSubscription(
   userId: string,
@@ -35,19 +34,6 @@ export async function deletePushSubscription(endpoint: string) {
     .eq('endpoint', endpoint)
 
   if (error) throw error
-}
-
-// Usado no logout: o aparelho deixa de receber lembretes da conta
-export async function removeCurrentDevicePush() {
-  try {
-    const subscription = await getCurrentPushSubscription()
-    if (!subscription) return
-
-    await deletePushSubscription(subscription.endpoint)
-    await subscription.unsubscribe()
-  } catch (error) {
-    console.error('Erro ao remover notificações do aparelho:', error)
-  }
 }
 
 export async function sendTestPush() {

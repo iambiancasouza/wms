@@ -9,7 +9,7 @@ import { useAuth } from '@/providers/UserAuthProvider'
 import { showToast } from '@/providers/ToasterProvider'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences'
-import { removeCurrentDevicePush, sendTestPush } from '@/services/push.service'
+import { sendTestPush } from '@/services/push.service'
 import { NotificationPreferencesUpdate } from '@/types/notifications'
 
 export default function ProfilePage() {
@@ -26,7 +26,6 @@ export default function ProfilePage() {
   }
 
   const handleLogout = async () => {
-    await removeCurrentDevicePush()
     await supabase.auth.signOut()
     router.refresh()
   }
