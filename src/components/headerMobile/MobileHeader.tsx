@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Image from 'next/image'
 import { ChevronDown } from 'lucide-react'
 import { useAuth } from '@/providers/UserAuthProvider'
@@ -7,10 +8,29 @@ import { useNotifications } from '@/hooks/useNotifications'
 import { useSkinMood } from '@/hooks/useSkinMood'
 import { SkinMoodModal } from '@/components/modals/SkinMoodModal'
 import { NotificationBell } from '@/components/headerMobile/NotificationBell'
+import { NotificationsSheet } from '@/components/headerMobile/NotificationsSheet'
 
 export function MobileHeader() {
-  const { isLoggedIn, userName } = useAuth()
-  const { unreadCount } = useNotifications(isLoggedIn)
+  const { isLoggedIn, userName, user } = useAuth()
+  const {
+    notifications,
+    unreadCount,
+    isLoading: isLoadingNotifications,
+    refresh: refreshNotifications,
+    markAllAsRead
+  } = useNotifications(user?.id)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+
+  const openNotifications = () => {
+    setIsNotificationsOpen(true)
+    refreshNotifications()
+  }
+
+  // Marca como lidas ao fechar, para o destaque das novas aparecer enquanto aberto
+  const closeNotifications = () => {
+    setIsNotificationsOpen(false)
+    markAllAsRead()
+  }
   const {
     moods,
     open,
@@ -77,7 +97,10 @@ export function MobileHeader() {
           </div>
 
           <div className="w-[90px] flex justify-end">
-            <NotificationBell unreadCount={unreadCount} />
+            <NotificationBell
+              unreadCount={unreadCount}
+              onClickAction={openNotifications}
+            />
           </div>
         </div>
       </header>
@@ -90,6 +113,13 @@ export function MobileHeader() {
         onCloseAction={closeMoodModal}
         onToggleAction={toggleSkinMood}
         onSubmitAction={submitSkinMood}
+      />
+
+      <NotificationsSheet
+        open={isNotificationsOpen}
+        notifications={notifications}
+        isLoading={isLoadingNotifications}
+        onCloseAction={closeNotifications}
       />
     </>
   )

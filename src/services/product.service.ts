@@ -111,9 +111,9 @@ export async function openProductsIfClosed(
       if (!product) return
 
       return createNotification(
-        product.user_id,
         'Novo produto na rotina',
-        `${product.name} começou a ser usado hoje.`
+        `${product.name} começou a ser usado hoje.`,
+        'product'
       )
     })
   )

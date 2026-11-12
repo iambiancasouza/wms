@@ -28,3 +28,30 @@ export async function createNotification(
     console.error('Erro ao criar notificação:', error)
   }
 }
+
+export async function getNotifications(userId: string) {
+  const supabase = createClient()
+
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(50)
+
+  if (error) throw error
+
+  return data
+}
+
+export async function markAllNotificationsAsRead(userId: string) {
+  const supabase = createClient()
+
+  const { error } = await supabase
+    .from('notifications')
+    .update({ read: true })
+    .eq('user_id', userId)
+    .or('read.is.null,read.eq.false')
+
+  if (error) throw error
+}
