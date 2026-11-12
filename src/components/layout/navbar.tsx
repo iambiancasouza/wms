@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { X, Menu, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/providers/UserAuthProvider'
+import { removeCurrentDevicePush } from '@/services/push.service'
 // import { Notifications } from '@/components/layout/Notifications'
 
 export function Navbar() {
@@ -20,6 +21,7 @@ export function Navbar() {
   }
 
   const handleLogout = async () => {
+    await removeCurrentDevicePush()
     await supabase.auth.signOut()
     router.refresh()
     router.push('/')

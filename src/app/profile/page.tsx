@@ -4,20 +4,80 @@ import { useRouter } from 'next/navigation'
 import { LogOut, Sparkles, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
+import { NotificationSettings } from '@/components/profile/NotificationSettings'
 import { useAuth } from '@/providers/UserAuthProvider'
+import { showToast } from '@/providers/ToasterProvider'
+import { usePushNotifications } from '@/hooks/usePushNotifications'
+import { useNotificationPreferences } from '@/hooks/useNotificationPreferences'
+import { removeCurrentDevicePush, sendTestPush } from '@/services/push.service'
+import { NotificationPreferencesUpdate } from '@/types/notifications'
 
 export default function ProfilePage() {
   const router = useRouter()
   const { user, userName, supabase } = useAuth()
   const isLoggedIn = Boolean(user)
+  const push = usePushNotifications(user?.id)
+  const { preferences, updatePreferences } = useNotificationPreferences(
+    user?.id
+  )
 
   const handleLogin = () => {
     router.push('/auth/login')
   }
 
   const handleLogout = async () => {
+    await removeCurrentDevicePush()
     await supabase.auth.signOut()
     router.refresh()
+  }
+
+  const handleEnableNotifications = async () => {
+    try {
+      const enabled = await push.enable()
+      if (!enabled) return
+
+      await updatePreferences()
+      showToast.success('Notificações ativadas!')
+    } catch (error) {
+      console.error('Erro ao ativar notificações:', error)
+      showToast.error('Não foi possível ativar as notificações.')
+    }
+  }
+
+  const handleDisableNotifications = async () => {
+    try {
+      await push.disable()
+      showToast.success('Notificações desativadas neste aparelho.')
+    } catch (error) {
+      console.error('Erro ao desativar notificações:', error)
+      showToast.error('Não foi possível desativar as notificações.')
+    }
+  }
+
+  const handleChangePreferences = async (
+    changes: NotificationPreferencesUpdate
+  ) => {
+    try {
+      await updatePreferences(changes)
+    } catch (error) {
+      console.error('Erro ao salvar preferências:', error)
+      showToast.error('Não foi possível salvar sua preferência.')
+    }
+  }
+
+  const handleTestNotification = async () => {
+    try {
+      const delivered = await sendTestPush()
+
+      if (delivered > 0) {
+        showToast.success('Notificação de teste enviada!')
+      } else {
+        showToast.error('Nenhum aparelho inscrito para receber.')
+      }
+    } catch (error) {
+      console.error('Erro ao enviar teste:', error)
+      showToast.error('Não foi possível enviar a notificação de teste.')
+    }
   }
 
   return (
@@ -59,6 +119,18 @@ export default function ProfilePage() {
               </div>
             </div>
           </section>
+
+          {isLoggedIn && (
+            <NotificationSettings
+              status={push.status}
+              isBusy={push.isBusy}
+              preferences={preferences}
+              onEnableAction={handleEnableNotifications}
+              onDisableAction={handleDisableNotifications}
+              onChangeAction={handleChangePreferences}
+              onTestAction={handleTestNotification}
+            />
+          )}
 
           <section className="rounded-[32px] border border-white/80 bg-white/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.05)] p-3">
               <div className=" px-2 py-2">
