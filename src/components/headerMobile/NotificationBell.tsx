@@ -1,23 +1,26 @@
 'use client'
 
 import { Bell } from 'lucide-react'
-import { showToast } from '@/providers/ToasterProvider'
 
 interface NotificationBellProps {
   unreadCount: number
+  onClickAction: () => void
 }
 
-export function NotificationBell({ unreadCount }: NotificationBellProps) {
-  const handleClick = () => {
-    showToast.default('Notificações ainda estão em desenvolvimento.')
-  }
-
+export function NotificationBell({
+  unreadCount,
+  onClickAction
+}: NotificationBellProps) {
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={onClickAction}
       className="relative text-[#4f7c60] active:scale-95 transition-transform"
-      aria-label="Notificações"
+      aria-label={
+        unreadCount > 0
+          ? `Notificações, ${unreadCount} não lidas`
+          : 'Notificações'
+      }
     >
       <Bell className="w-[26px] h-[26px]" strokeWidth={2.2} />
 

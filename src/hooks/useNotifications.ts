@@ -1,49 +1,67 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { useCallback, useEffect, useState } from 'react'
 import { Database } from '@/types/database.types'
+import {
+  getNotifications,
+  markAllNotificationsAsRead
+} from '@/services/notification.service'
 
-type Notification =
+export type Notification =
   Database['public']['Tables']['notifications']['Row']
 
-export function useNotifications(enabled = true) {
+export function useNotifications(userId?: string) {
   const [notifications, setNotifications] = useState<Notification[]>([])
-  const [unreadCount, setUnreadCount] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
+
+  const refresh = useCallback(async () => {
+    if (!userId) return
+
+    try {
+      setNotifications(await getNotifications(userId))
+    } catch (error) {
+      console.error('Erro ao buscar notificações:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [userId])
 
   useEffect(() => {
-    if (!enabled) {
-      return
-    }
-    const supabase = createClient()
-    let mounted = true
+    let cancelled = false
+    if (!userId) return
 
-    const fetchNotifications = async () => {
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      if (error) {
-        console.error('Erro ao buscar notificações:', error)
-        return
-      }
-
-      if (data && mounted) {
-        setNotifications(data)
-        setUnreadCount(data.filter(n => !n.read).length)
-      }
-    }
-
-    fetchNotifications()
+    getNotifications(userId)
+      .then(data => {
+        if (!cancelled) setNotifications(data)
+      })
+      .catch(error => console.error('Erro ao buscar notificações:', error))
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
 
     return () => {
-      mounted = false
+      cancelled = true
     }
-  }, [enabled])
+  }, [userId])
+
+  const markAllAsRead = useCallback(async () => {
+    if (!userId || notifications.every(n => n.read)) return
+
+    // Atualiza a tela na hora; o banco é atualizado em seguida
+    setNotifications(current => current.map(n => ({ ...n, read: true })))
+
+    try {
+      await markAllNotificationsAsRead(userId)
+    } catch (error) {
+      console.error('Erro ao marcar notificações como lidas:', error)
+    }
+  }, [notifications, userId])
 
   return {
     notifications,
-    unreadCount
+    unreadCount: notifications.filter(n => !n.read).length,
+    isLoading: Boolean(userId) && isLoading,
+    refresh,
+    markAllAsRead
   }
 }
