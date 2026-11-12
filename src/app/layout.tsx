@@ -3,7 +3,13 @@ import { Inter, Poppins } from 'next/font/google'
 import './globals.css'
 import ClientLayout from '@/components/layout/ClientLayout'
 import { Analytics } from "@vercel/analytics/next"
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
+import {
+  SITE_ALTERNATE_NAMES,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL
+} from '@/lib/site'
 
 const inter = Inter({ subsets: ['latin'] })
 const poppins = Poppins({
@@ -58,6 +64,15 @@ export const metadata: Metadata = {
   }
 }
 
+// Dados estruturados: informam ao Google o nome do site e as variações aceitas
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
+  url: `${SITE_URL}/`
+}
+
 export const viewport: Viewport = {
   themeColor: '#f0f5ed',
   width: 'device-width',
@@ -78,6 +93,11 @@ export default function RootLayout({
         className={`${inter.className} ${poppins.variable} antialiased w-full bg-[#f0f5ed]`}
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+
         <ClientLayout>
           <div className="w-full flex flex-col">{children}</div>
         </ClientLayout>
