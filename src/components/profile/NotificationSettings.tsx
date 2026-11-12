@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, BellOff, Loader2, Send } from 'lucide-react'
+import { Bell, BellOff, Loader2 } from 'lucide-react'
 import type { PushStatus } from '@/hooks/usePushNotifications'
 import type {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -14,7 +14,6 @@ interface Props {
   onEnableAction: () => void
   onDisableAction: () => void
   onChangeAction: (changes: NotificationPreferencesUpdate) => void
-  onTestAction: () => void
 }
 
 const statusMessages: Partial<Record<PushStatus, string>> = {
@@ -111,8 +110,7 @@ export function NotificationSettings({
   preferences,
   onEnableAction,
   onDisableAction,
-  onChangeAction,
-  onTestAction
+  onChangeAction
 }: Props) {
   const message = statusMessages[status]
 
@@ -198,24 +196,14 @@ export function NotificationSettings({
             />
           </div>
 
-          <div className="flex gap-3 pt-1">
-            <button
-              onClick={onTestAction}
-              disabled={isBusy}
-              className="flex-1 h-11 flex items-center justify-center gap-2 bg-white/70 border border-white text-[#3a6b4d] hover:bg-white rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95 disabled:opacity-70"
-            >
-              <Send className="w-4 h-4" />
-              Enviar teste
-            </button>
-            <button
-              onClick={onDisableAction}
-              disabled={isBusy}
-              className="flex-1 h-11 flex items-center justify-center gap-2 bg-white/70 border border-white text-gray-500 hover:bg-white rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95 disabled:opacity-70"
-            >
-              <BellOff className="w-4 h-4" />
-              Desativar
-            </button>
-          </div>
+          <button
+            onClick={onDisableAction}
+            disabled={isBusy}
+            className="w-full h-11 flex items-center justify-center gap-2 bg-white/70 border border-white text-gray-500 hover:bg-white rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95 disabled:opacity-70"
+          >
+            <BellOff className="w-4 h-4" />
+            Desativar notificações
+          </button>
         </>
       )}
     </section>

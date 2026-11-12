@@ -9,7 +9,6 @@ import { useAuth } from '@/providers/UserAuthProvider'
 import { showToast } from '@/providers/ToasterProvider'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences'
-import { sendTestPush } from '@/services/push.service'
 import { NotificationPreferencesUpdate } from '@/types/notifications'
 
 export default function ProfilePage() {
@@ -64,21 +63,6 @@ export default function ProfilePage() {
     }
   }
 
-  const handleTestNotification = async () => {
-    try {
-      const delivered = await sendTestPush()
-
-      if (delivered > 0) {
-        showToast.success('Notificação de teste enviada!')
-      } else {
-        showToast.error('Nenhum aparelho inscrito para receber.')
-      }
-    } catch (error) {
-      console.error('Erro ao enviar teste:', error)
-      showToast.error('Não foi possível enviar a notificação de teste.')
-    }
-  }
-
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#f0f5ed]">
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -127,7 +111,6 @@ export default function ProfilePage() {
               onEnableAction={handleEnableNotifications}
               onDisableAction={handleDisableNotifications}
               onChangeAction={handleChangePreferences}
-              onTestAction={handleTestNotification}
             />
           )}
 
