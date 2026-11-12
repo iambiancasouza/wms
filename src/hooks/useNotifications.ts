@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Database } from '@/types/database.types'
 import {
+  deleteNotification,
   getNotifications,
   markAllNotificationsAsRead
 } from '@/services/notification.service'
@@ -57,11 +58,30 @@ export function useNotifications(userId?: string) {
     }
   }, [notifications, userId])
 
+  const removeNotification = useCallback(
+    async (notificationId: string) => {
+      if (!userId) return
+
+      const previous = notifications
+      setNotifications(current => current.filter(n => n.id !== notificationId))
+
+      try {
+        await deleteNotification(userId, notificationId)
+      } catch (error) {
+        // Se falhar no banco, a notificação volta para a lista
+        console.error('Erro ao apagar notificação:', error)
+        setNotifications(previous)
+      }
+    },
+    [notifications, userId]
+  )
+
   return {
     notifications,
     unreadCount: notifications.filter(n => !n.read).length,
     isLoading: Boolean(userId) && isLoading,
     refresh,
-    markAllAsRead
+    markAllAsRead,
+    removeNotification
   }
 }

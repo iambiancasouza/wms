@@ -17,7 +17,8 @@ export function MobileHeader() {
     unreadCount,
     isLoading: isLoadingNotifications,
     refresh: refreshNotifications,
-    markAllAsRead
+    markAllAsRead,
+    removeNotification
   } = useNotifications(user?.id)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
 
@@ -120,6 +121,7 @@ export function MobileHeader() {
         notifications={notifications}
         isLoading={isLoadingNotifications}
         onCloseAction={closeNotifications}
+        onDeleteAction={removeNotification}
       />
     </>
   )

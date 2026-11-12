@@ -44,6 +44,18 @@ export async function getNotifications(userId: string) {
   return data
 }
 
+export async function deleteNotification(userId: string, notificationId: string) {
+  const supabase = createClient()
+
+  const { error } = await supabase
+    .from('notifications')
+    .delete()
+    .eq('id', notificationId)
+    .eq('user_id', userId)
+
+  if (error) throw error
+}
+
 export async function markAllNotificationsAsRead(userId: string) {
   const supabase = createClient()
 
