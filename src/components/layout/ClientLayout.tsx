@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
-import { Navbar } from '@/components/layout/navbar'
 import { BottomNavbar } from '@/components/layout/BottomNavbar'
 import { GlobalProviders } from '@/providers'
 import { useOnboarding } from '@/providers/OnboardingProvider'
@@ -11,10 +10,24 @@ import { useAuth } from '@/providers/UserAuthProvider'
 import { useInstallPromptContext } from '@/providers/InstallPromptProvider'
 import OnboardingModal from '@/components/modals/OnboardingModal'
 import InstallAppModal from '@/components/modals/InstallAppModal'
+import { DesktopShell } from '@/components/layout/DesktopShell'
+import { useDesktopShell } from '@/hooks/useDesktopShell'
+import { FRAME_ROUTE_MESSAGE, isInsideAppFrame } from '@/lib/frame'
+
+const PAGES_WITH_OWN_LEAVES = [
+  '/profile',
+  '/favorites',
+  '/auth/login',
+  '/auth/sign-up',
+  '/collection/newProduct',
+  '/collection/newProcedure'
+]
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const isHome = pathname === '/'
+  const showLayoutLeaves =
+    !isHome && !PAGES_WITH_OWN_LEAVES.includes(pathname)
   const { isOpen, openOnboarding, closeOnboarding } = useOnboarding()
   const { profile, isLoggedIn, isLoading } = useAuth()
   const {
@@ -24,6 +37,19 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
     dismissInstallPrompt
   } = useInstallPromptContext()
   const hasShownOnboarding = useRef(false)
+
+  /* Dentro da moldura da versão de tela grande: avisa a janela de fora sobre a rota atual, para a barra de endereço acompanhar a navegação */
+  useEffect(() => {
+    if (!isInsideAppFrame()) return
+    window.parent.postMessage(
+      {
+        type: FRAME_ROUTE_MESSAGE,
+        path: `${window.location.pathname}${window.location.search}`,
+        title: document.title
+      },
+      window.location.origin
+    )
+  }, [pathname])
 
   useEffect(() => {
     if (
@@ -43,11 +69,11 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   }, [profile, isLoading, isLoggedIn, openOnboarding])
 
   return (
-    <div className="relative min-h-[100dvh] w-full pb-28 md:pb-6 overflow-x-hidden flex flex-col">
-      <Navbar />
+    <div className="app-root relative min-h-[100dvh] w-full pb-28 overflow-x-hidden flex flex-col">
+      {!pathname.startsWith('/auth') && <div aria-hidden="true" className="pt-3" />}
 
       <main className="relative flex-1 w-full">
-        {!isHome && <StaticLeaves />}
+        {showLayoutLeaves && <StaticLeaves fadeTop />}
         {children}
       </main>
 
@@ -68,6 +94,10 @@ export default function ClientLayout({
 }: {
   children: React.ReactNode
 }) {
+  // Tela grande: painel + app em largura de celular (o app roda na moldura)
+  const isDesktopShell = useDesktopShell()
+  if (isDesktopShell) return <DesktopShell />
+
   return (
     <GlobalProviders>
       <LayoutContent>{children}</LayoutContent>

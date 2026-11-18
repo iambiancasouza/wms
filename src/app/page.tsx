@@ -105,7 +105,6 @@ function HomeContent() {
               todayRoutines={todayRoutines}
               onOpenJournalingAction={handleOpenJournalingAction}
               onOpenDayDetailsAction={date => setSelectedHistoryDate(date)}
-              // isLoading={loading} / prop para o componente no futuro/
             />
           )}
         </div>

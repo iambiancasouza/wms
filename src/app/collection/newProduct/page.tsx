@@ -82,7 +82,6 @@ export default function NewProductPage() {
 
       let image_url: string = ''
 
-      // Upload da imagem
       if (imageFile) {
         const fileExt = imageFile.name.split('.').pop()
         const fileName = `${user.id}/${Date.now()}.${fileExt}`
@@ -140,7 +139,6 @@ export default function NewProductPage() {
     <div className="container mx-auto px-4 py-3 max-w-lg relative">
       <StaticLeaves />
 
-      {/* Cabeçalho */}
       <div className="flex items-center gap-2 mb-6 relative z-10">
         <Link href="/collection/products">
           <Button
@@ -156,7 +154,6 @@ export default function NewProductPage() {
 
       <div className="bg-white/80 backdrop-blur-md rounded-3xl p-6 shadow-lg border border-white/60 relative z-10">
         <form onSubmit={handleSave} className="space-y-6">
-          {/* FOTO */}
           <div className="flex justify-center">
             <div
               onClick={() => fileInputRef.current?.click()}
@@ -182,7 +179,6 @@ export default function NewProductPage() {
             />
           </div>
 
-          {/* NOME E MARCA */}
           <div className="space-y-3">
             <div className="space-y-1">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
@@ -214,7 +210,6 @@ export default function NewProductPage() {
             </div>
           </div>
 
-          {/* LINHA 1: CATEGORIA + USO */}
           <div className="flex gap-4 items-start">
             <div className="space-y-1 flex-[1.5]">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
@@ -309,7 +304,6 @@ export default function NewProductPage() {
             </div>
           </div>
 
-          {/* LINHA 2: QTD + VALOR */}
           <div className="flex gap-3">
             <div className="space-y-1 flex-1">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
@@ -351,7 +345,6 @@ export default function NewProductPage() {
             </div>
           </div>
 
-          {/* STATUS INICIAL */}
           <div className="space-y-1.5">
             <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
               Estado Inicial
@@ -382,7 +375,6 @@ export default function NewProductPage() {
             </div>
           </div>
 
-          {/* DATAS */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 relative">
               <Label
@@ -424,7 +416,6 @@ export default function NewProductPage() {
             </div>
           </div>
 
-          {/* NOTAS */}
           <div className="space-y-1">
             <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
               Notas
@@ -439,20 +430,20 @@ export default function NewProductPage() {
             />
           </div>
 
-          {/* BOTÕES */}
-          <div className="pt-2 flex gap-3">
-            <Link href="/collection/products" className="flex-1">
+          <div className="pt-2 flex flex-col-reverse gap-3 min-[360px]:flex-row">
+            <Link href="/collection/products" className="w-full min-[360px]:flex-1">
               <Button
                 type="button"
-                variant="outline"
-                className="w-full rounded-xl border-gray-200 h-12 text-sm font-medium hover:bg-gray-50"
+                variant="glass"
+                className="w-full h-12"
               >
                 Cancelar
               </Button>
             </Link>
             <Button
               type="submit"
-              className="flex-[2] bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-xl h-12 text-sm font-bold shadow-lg shadow-[#3a6b4d]/20"
+              variant="primary"
+              className="w-full min-[360px]:w-auto min-[360px]:flex-[2] h-12"
               disabled={isLoading}
             >
               {isLoading ? (

@@ -10,14 +10,14 @@ import { AuthDrawer } from '@/components/auth/AuthDrawer'
 
 const navItems = [
   { icon: Leaf, label: 'Home', path: '/', isProtected: false },
-  { icon: Heart, label: 'Favoritos', path: '/favorites', isProtected: true },
-  { icon: Calendar, label: 'Rotina', path: '/routines', isProtected: true },
   {
     icon: LayoutGrid,
     label: 'Coleção',
     path: '/collection',
     isProtected: true
   },
+  { icon: Calendar, label: 'Rotina', path: '/routines', isProtected: true },
+  { icon: Heart, label: 'Favoritos', path: '/favorites', isProtected: true },
   { icon: User, label: 'Meu perfil', path: '/profile', isProtected: false }
 ]
 
@@ -49,8 +49,8 @@ export function BottomNavbar() {
 
   return (
     <>
-      <div className="fixed bottom-1 left-6 right-6 bg-white/60 shadow-md backdrop-blur-md rounded-full z-[90] md:hidden pointer-events-none">
-        <nav className="border-2 border-[#e0e8dd] rounded-full px-4 py-1 flex justify-around items-center pointer-events-auto shadow-[0_-5px_20px_rgba(0,0,0,0.03)]">
+      <div className="fixed bottom-1 left-3 right-3 min-[360px]:left-6 min-[360px]:right-6 bg-white/60 shadow-md backdrop-blur-md rounded-full z-[90] mx-auto max-w-[480px] pointer-events-none">
+        <nav className="border-2 border-[#e0e8dd] rounded-full px-2 min-[360px]:px-4 py-1 flex justify-around items-center pointer-events-auto shadow-[0_-5px_20px_rgba(0,0,0,0.03)]">
           {navItems.map(item => {
             const isActive =
               item.path === '/collection'
@@ -70,7 +70,7 @@ export function BottomNavbar() {
                   }
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative flex flex-col items-center justify-center w-[58px] h-[60px] px-0 py-1 outline-none group touch-manipulation rounded-3xl transition-all duration-200 active:scale-95 overflow-hidden flex-none"
+                className="relative flex flex-col items-center justify-center flex-1 min-w-0 max-w-[58px] h-[60px] px-0 py-1 outline-none group touch-manipulation rounded-3xl transition-all duration-200 active:scale-95 overflow-hidden"
               >
                 {isActive && (
                   <motion.div

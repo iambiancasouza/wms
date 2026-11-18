@@ -27,7 +27,7 @@ function SkeletonCard() {
 
 export function RoutinesPageSkeleton() {
   return (
-    <div className="w-full min-h-screen px-5 pt-8 pb-20 flex flex-col gap-6">
+    <div className="w-full min-h-screen px-5 pt-2 pb-20 flex flex-col gap-6">
       <header className="z-10">
         <SkeletonLine className="h-7 w-40 mb-2 bg-[#3a6b4d]/10" />
         <SkeletonLine className="h-4 w-56 bg-[#3a6b4d]/10" />

@@ -63,8 +63,9 @@ export function MobileHeader() {
         "
       >
         <div className="flex w-full items-center">
-          <div className="w-[90px] flex justify-start">
-            <div className="relative w-[90px] h-[45px]">
+          {/* Abaixo de 360px (celulares bem estreitos) tudo fica mais compacto */}
+          <div className="w-[90px] flex justify-start max-[359px]:w-[72px] max-[359px]:shrink-0">
+            <div className="relative w-[90px] h-[45px] max-[359px]:w-[72px] max-[359px]:h-[40px]">
               <Image
                 src="/wms_logo.png"
                 alt="WMS logo"
@@ -75,29 +76,29 @@ export function MobileHeader() {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col items-start justify-center text-center ml-6">
-            <span className="font-medium text-gray-500 text-[16px] tracking-wide leading-none mt-1">
+          <div className="flex-1 flex flex-col items-start justify-center text-center ml-6 max-[359px]:ml-3 max-[359px]:min-w-0">
+            <span className="font-medium text-gray-500 text-[16px] tracking-wide leading-none mt-1 max-[359px]:text-[15px] max-[359px]:max-w-full max-[359px]:truncate">
               Olá{displayName ? `, ${displayName}` : ''}!
             </span>
 
             <button
               onClick={openMoodModal}
-              className="flex items-center gap-1 text-[#6f957a] mt-1 active:scale-95 transition-transform"
+              className="flex items-center gap-1 text-[#6f957a] mt-1 active:scale-95 transition-transform max-[359px]:max-w-full"
             >
-              <span className="text-[13px] font-medium whitespace-nowrap">
+              <span className="text-[13px] font-medium whitespace-nowrap max-[359px]:text-[12px] max-[359px]:min-w-0 max-[359px]:truncate">
                 {hasMoodToday
                   ? 'Editar estado da pele'
                   : 'Como está sua pele hoje?'}
               </span>
 
               <ChevronDown
-                className="w-[14px] h-[14px]"
+                className="shrink-0 w-[14px] h-[14px]"
                 strokeWidth={2.5}
               />
             </button>
           </div>
 
-          <div className="w-[90px] flex justify-end">
+          <div className="w-[90px] flex justify-end max-[359px]:w-auto max-[359px]:shrink-0 max-[359px]:ml-2">
             <NotificationBell
               unreadCount={unreadCount}
               onClickAction={openNotifications}

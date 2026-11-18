@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
 import { InstallMode } from '@/types/pwa'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const iconClassName = 'inline w-4 h-4 -mt-1 text-[#3a6b4d]'
 
@@ -129,7 +131,7 @@ export default function InstallAppModal({
                 <div className="space-y-2">
                   <h2
                     id="install-app-title"
-                    className="text-xl font-semibold text-[#3a6b4d] font-poppins tracking-tight"
+                    className="text-xl font-bold text-[#3a6b4d] font-poppins"
                   >
                     Leve o WMS com você
                   </h2>
@@ -165,7 +167,7 @@ export default function InstallAppModal({
                     <div className="w-full pt-4 border-t border-white/50">
                       <button
                         onClick={onCloseAction}
-                        className="w-full h-14 bg-white/70 border border-white text-gray-500 hover:bg-white rounded-2xl font-bold text-lg shadow-md transition-all active:scale-95"
+                        className={cn(buttonVariants({ variant: 'glass' }), 'w-full h-14 text-base')}
                       >
                         Mais tarde
                       </button>
@@ -175,14 +177,14 @@ export default function InstallAppModal({
                   <div className="w-full flex gap-3 pt-6 border-t border-white/50">
                     <button
                       onClick={onCloseAction}
-                      className="flex-1 h-14 bg-white/70 border border-white text-gray-500 hover:bg-white rounded-2xl font-bold text-lg shadow-md transition-all active:scale-95"
+                      className={cn(buttonVariants({ variant: 'glass' }), 'flex-1 h-14 text-base')}
                     >
                       Agora não
                     </button>
 
                     <button
                       onClick={onInstallAction}
-                      className="flex-1 h-14 flex items-center justify-center gap-2 bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-2xl font-bold text-lg shadow-md transition-transform active:scale-95"
+                      className={cn(buttonVariants({ variant: 'primary' }), 'flex-1 h-14 gap-2 text-base')}
                     >
                       <Download className="w-5 h-5" />
                       Instalar

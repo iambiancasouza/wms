@@ -1,4 +1,3 @@
-// src/components/collection/modals/EditProductModal.tsx
 import { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
@@ -140,8 +139,8 @@ export function EditProductModal({
       onUpdate()
       onClose()
     } catch (error) {
+      console.error('Erro ao atualizar produto:', error)
       showToast.error('Erro ao atualizar')
-      console.log(error)
     } finally {
       setIsLoading(false)
     }
@@ -149,9 +148,9 @@ export function EditProductModal({
 
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 glass-overlay animate-in fade-in duration-300">
-      <div className="bg-white/90 backdrop-blur-xl rounded-[32px] w-full max-w-lg shadow-2xl border border-gray-100 relative flex flex-col max-h-[85vh]">
+      <div className="bg-white/90 backdrop-blur-xl rounded-[32px] w-full max-w-lg shadow-2xl border border-gray-100 relative flex flex-col h-[85dvh] max-h-[85dvh]">
         <div className="flex items-center justify-between px-6 py-3 border-b-2 border-gray-100 rounded-t-[32px] z-10 shrink-0">
-          <h2 className="text-lg font-bold text-[#3a6b4d] tracking-wide">
+          <h2 className="text-xl font-bold text-[#3a6b4d] font-poppins">
             Editar Produto
           </h2>
           <Button
@@ -166,7 +165,6 @@ export function EditProductModal({
 
         <div className="p-6 overflow-y-auto custom-scrollbar">
           <form id="edit-form" onSubmit={handleUpdate} className="space-y-6">
-            {/* Foto Input */}
             <div className="flex justify-center">
               <div
                 onClick={() => fileInputRef.current?.click()}
@@ -194,7 +192,6 @@ export function EditProductModal({
               />
             </div>
 
-            {/* Nome e Marca */}
             <div className="space-y-3">
               <div className="space-y-1">
                 <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
@@ -222,7 +219,6 @@ export function EditProductModal({
               </div>
             </div>
 
-            {/* Categoria e Uso */}
             <div className="flex gap-4 items-end">
               <div className="space-y-1 flex-[2] ">
                 <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
@@ -302,7 +298,6 @@ export function EditProductModal({
               </div>
             </div>
 
-            {/* Quantidade e Valor */}
             <div className="flex gap-3">
               <div className="space-y-1 flex-1">
                 <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
@@ -340,7 +335,6 @@ export function EditProductModal({
               </div>
             </div>
 
-            {/* Status e Datas */}
             <div className="space-y-1.5">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
                 Estado Inicial
@@ -411,7 +405,6 @@ export function EditProductModal({
               </div>
             </div>
 
-            {/* Notas */}
             <div className="space-y-1">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
                 Notas
@@ -426,18 +419,19 @@ export function EditProductModal({
               />
             </div>
 
-            <div className="pt-4 mt-6 border-t border-gray-100 flex gap-3">
+            <div className="pt-4 mt-6 border-t border-gray-100 flex flex-col-reverse gap-3 min-[360px]:flex-row">
               <Button
                 type="button"
-                variant="outline"
-                className="flex-1 h-12 rounded-xl border-gray-200 text-sm font-medium hover:bg-gray-50"
+                variant="glass"
+                className="w-full min-[360px]:w-auto min-[360px]:flex-1 h-12"
                 onClick={onClose}
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
-                className="flex-[2] h-12 bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-xl text-sm font-bold shadow-lg shadow-[#3a6b4d]/20"
+                variant="primary"
+                className="w-full min-[360px]:w-auto min-[360px]:flex-[2] h-12"
                 disabled={isLoading}
               >
                 {isLoading ? (

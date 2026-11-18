@@ -11,7 +11,8 @@ const nextConfig = {
           },
           {
             key: 'X-Frame-Options',
-            value: 'DENY',
+            // SAMEORIGIN: em telas grandes o próprio site carrega o app numa moldura
+            value: 'SAMEORIGIN',
           },
           {
             key: 'Referrer-Policy',

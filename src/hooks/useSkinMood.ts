@@ -59,18 +59,19 @@ export function useSkinMood() {
   }
 
   function toggleSkinMood(value: SkinMood) {
-    setMoods(current => {
-      if (current.includes(value)) {
-        return current.filter(item => item !== value)
-      }
+    if (moods.includes(value)) {
+      setMoods(moods.filter(item => item !== value))
+      return
+    }
 
-      if (current.length >= 2) {
-        showToast.default('Selecione no máximo 2 estados da pele')
-        return current
-      }
+    // O aviso fica fora do setMoods: funções de atualização de estado devem ser
+    // puras (o React pode executá-las duas vezes), senão o toast duplica
+    if (moods.length >= 2) {
+      showToast.default('Selecione no máximo 2 estados da pele')
+      return
+    }
 
-      return [...current, value]
-    })
+    setMoods([...moods, value])
   }
 
   async function submitSkinMood() {

@@ -1,12 +1,25 @@
-export interface Procedure {
-  id: string;
-  name: string;
-  clinic_professional: string | null;
-  date: string; 
-  price: number | null;
-  notes: string | null;
-  next_session: string | null; 
-  image_url: string | null; // Foto do antes/depois
-  created_at?: string;
-  user_id?: string;
+import type { Procedure } from '@/types/db'
+
+export interface ProcedureFormData {
+  name: string
+  professional: string
+  date: string
+  nextSession: string
+  notes: string
+}
+
+// scheduled: a data ainda não chegou | ongoing: já fez e tem próxima sessão
+// marcada | done: já fez e não há sessão futura
+export type ProcedureStatus = 'scheduled' | 'ongoing' | 'done'
+
+export type ProcedureFilter = 'all' | 'upcoming' | 'done'
+
+export interface ProcedureItem extends Procedure {
+  status: ProcedureStatus
+}
+
+export interface ProcedureGroup {
+  key: string
+  label: string
+  items: ProcedureItem[]
 }

@@ -1,33 +1,125 @@
 'use client'
 
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LogOut, Sparkles, UserRound } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { LogOut } from 'lucide-react'
+import { getCopyrightText, PRIVACY_PATH, TERMS_PATH } from '@/lib/legal'
+import { SITE_NAME } from '@/lib/site'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { NotificationSettings } from '@/components/profile/NotificationSettings'
+import { ProfileCard } from '@/components/profile/ProfileCard'
+import { ProfileStatsCarousel } from '@/components/profile/ProfileStatsCarousel'
+import { ProfileMenu } from '@/components/profile/ProfileMenu'
+import { TopProducts } from '@/components/profile/TopProducts'
+import { EditProfileModal } from '@/components/modals/EditProfileModal'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { showToast } from '@/providers/ToasterProvider'
-import { usePushNotifications } from '@/hooks/usePushNotifications'
+import { deleteAccount } from '@/services/account.service'
+import { usePushNotifications, type PushStatus } from '@/hooks/usePushNotifications'
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences'
+import { useProfileStats } from '@/hooks/useProfileStats'
+import { useEditProfile } from '@/hooks/useEditProfile'
+import { formatSkinTypes, getAge } from '@/lib/profile'
 import { NotificationPreferencesUpdate } from '@/types/notifications'
+import type { ProfileFormData } from '@/types/profile'
+
+const NOTIFICATION_STATUS_LABEL: Record<PushStatus, string> = {
+  checking: '',
+  unsupported: 'Indisponível',
+  'needs-install': 'Instale o app',
+  denied: 'Bloqueadas',
+  disabled: 'Desativadas',
+  enabled: 'Ativas'
+}
 
 export default function ProfilePage() {
   const router = useRouter()
-  const { user, userName, supabase } = useAuth()
+  const { user, profile, userName, supabase, refreshProfile, isLoading } =
+    useAuth()
   const isLoggedIn = Boolean(user)
+
   const push = usePushNotifications(user?.id)
   const { preferences, updatePreferences } = useNotificationPreferences(
     user?.id
   )
+  const { stats, isLoading: isLoadingStats } = useProfileStats(user?.id)
+  const { isSaving, isUploadingAvatar, save, changeAvatar } = useEditProfile(
+    user?.id,
+    refreshProfile
+  )
 
-  const handleLogin = () => {
-    router.push('/auth/login')
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+  // Fica verdadeiro até sair da página, para não cair no redirecionamento ao login
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false)
+
+  const displayName = profile?.full_name || userName
+  const birthDate = profile?.birth_date ? String(profile.birth_date) : ''
+
+  const initialFormData = useMemo<ProfileFormData>(
+    () => ({
+      fullName: displayName === 'Visitante' ? '' : displayName,
+      birthDate: birthDate.slice(0, 10),
+      skinTypes: profile?.skin_type ?? [],
+      concerns: profile?.concerns ?? []
+    }),
+    [birthDate, displayName, profile?.concerns, profile?.skin_type]
+  )
+
+  useEffect(() => {
+    if (!isLoading && !user && !isDeletingAccount) router.replace('/auth/login')
+  }, [isDeletingAccount, isLoading, router, user])
+
+  const handleDeleteAccount = async () => {
+    setIsDeletingAccount(true)
+    try {
+      await deleteAccount()
+      setIsEditOpen(false)
+      showToast.default('Sua conta foi excluída.')
+      router.replace('/')
+    } catch (error) {
+      console.error('Erro ao excluir a conta:', error)
+      showToast.error('Não foi possível excluir a conta. Tente novamente.')
+      setIsDeletingAccount(false)
+    }
   }
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
-    router.refresh()
+    router.replace('/auth/login')
   }
+
+  const handleAvatarSelect = async (file: File) => {
+    try {
+      await changeAvatar(file)
+      showToast.success('Foto atualizada!')
+    } catch (error) {
+      console.error('Erro ao enviar foto:', error)
+      showToast.error(
+        error instanceof Error && error.message.includes('5 MB')
+          ? error.message
+          : 'Não foi possível enviar a foto.'
+      )
+    }
+  }
+
+  const handleSaveProfile = useCallback(
+    async (data: ProfileFormData, avatarFile: File | null) => {
+      try {
+        await save(data, avatarFile)
+        setIsEditOpen(false)
+        showToast.success('Perfil atualizado!')
+      } catch (error) {
+        console.error('Erro ao salvar perfil:', error)
+        showToast.error('Não foi possível salvar o perfil.')
+      }
+    },
+    [save]
+  )
 
   const handleEnableNotifications = async () => {
     try {
@@ -66,84 +158,99 @@ export default function ProfilePage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#f0f5ed]">
       <div className="fixed inset-0 pointer-events-none z-0">
-        <StaticLeaves />
+        <StaticLeaves fadeTop opacity={0.7} />
       </div>
 
-      <div className="relative z-10 container mx-auto px-5 pt-8 pb-24">
-        <div className="w-full max-w-3xl mx-auto space-y-6">
-          <section className="relative overflow-hidden rounded-[40px] border border-white/80 bg-white/65 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.06)]">
-            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-[#f7fbf5]/60 to-[#edf5ea]/80" />
-            <div className="relative p-6 md:p-8">
-              <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-[28px] border border-white/80 bg-white shadow-lg flex items-center justify-center shrink-0">
-                    <UserRound className="w-8 h-8 text-[#3a6b4d]" />
-                  </div>
+      <div className="relative z-10 container mx-auto px-5 pt-2 pb-24">
+        <div className="w-full max-w-3xl mx-auto flex flex-col gap-4">
+          <PageHeader
+            title="Meu Perfil"
+            subtitle="Suas informações e preferências."
+          />
 
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#5f8c73]/60">
-                      Meu perfil
-                    </p>
-                    <h1 className="text-3xl md:text-4xl font-semibold text-[#3a6b4d] font-poppins tracking-tight">
-                      {userName || 'Visitante'}
-                    </h1>
-                    <p className="text-sm text-[#5f8c73]">
-                      {isLoggedIn ? user?.email : 'Nenhuma sessão ativa'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#dbe7d4] bg-white/75 px-4 py-2 text-[#3a6b4d] shadow-sm">
-                  <Sparkles className="w-4 h-4" />
-                  <span className="text-sm font-medium">
-                    Em desenvolvimento
-                  </span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {isLoggedIn && (
-            <NotificationSettings
-              status={push.status}
-              isBusy={push.isBusy}
-              preferences={preferences}
-              onEnableAction={handleEnableNotifications}
-              onDisableAction={handleDisableNotifications}
-              onChangeAction={handleChangePreferences}
-            />
-          )}
-
-          <section className="rounded-[32px] border border-white/80 bg-white/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.05)] p-3">
-              <div className=" px-2 py-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#5f8c73]/60">
-                  Status
-                </p>
-                <p className="mt-2 text-sm font-medium text-gray-400">
-                  Esta área ainda está sendo construída. <br/>Em breve você poderá
-                  editar seus dados por aqui.
-                </p>
-            </div>
-          </section>
-
-          {isLoggedIn ? (
-            <Button
-              onClick={handleLogout}
-              className="w-full h-12 rounded-2xl bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white shadow-lg shadow-[#3a6b4d]/20"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Sair
-            </Button>
+          {isLoading || !isLoggedIn || !user ? (
+            <div className="h-[290px] rounded-[36px] bg-white/40 animate-pulse" />
           ) : (
-            <Button
-              onClick={handleLogin}
-              className="w-full h-12 rounded-2xl bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white shadow-lg shadow-[#3a6b4d]/20"
-            >
-              Entrar
-            </Button>
+            <>
+              <ProfileCard
+                name={displayName}
+                email={user.email ?? ''}
+                age={getAge(birthDate)}
+                skinLabel={formatSkinTypes(profile?.skin_type)}
+                avatarUrl={profile?.avatar_url ?? null}
+                isUploadingAvatar={isUploadingAvatar}
+                onEditAction={() => setIsEditOpen(true)}
+                onAvatarSelectAction={handleAvatarSelect}
+              />
+
+              <ProfileStatsCarousel stats={stats} isLoading={isLoadingStats} />
+
+              <TopProducts
+                products={stats?.topProducts ?? []}
+                isLoading={isLoadingStats}
+              />
+
+              <ProfileMenu
+                notificationsDetail={NOTIFICATION_STATUS_LABEL[push.status]}
+                isNotificationsOpen={isNotificationsOpen}
+                onToggleNotificationsAction={() =>
+                  setIsNotificationsOpen(open => !open)
+                }
+                onEditProfileAction={() => setIsEditOpen(true)}
+                notificationsContent={
+                  <NotificationSettings
+                    embedded
+                    status={push.status}
+                    isBusy={push.isBusy}
+                    preferences={preferences}
+                    onEnableAction={handleEnableNotifications}
+                    onDisableAction={handleDisableNotifications}
+                    onChangeAction={handleChangePreferences}
+                  />
+                }
+              />
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={cn(buttonVariants({ variant: 'glass' }), 'h-[52px] gap-2 text-[15px]')}
+              >
+                <LogOut className="w-4 h-4" />
+                Sair
+              </button>
+
+              <nav
+                aria-label="Informações legais"
+                className="flex items-center justify-center gap-2 text-xs text-[#3a6b4d]/60"
+              >
+                <Link href={PRIVACY_PATH} className="py-2 hover:text-[#3a6b4d]">
+                  Política de privacidade
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link href={TERMS_PATH} className="py-2 hover:text-[#3a6b4d]">
+                  Termos de uso
+                </Link>
+              </nav>
+              <p className="-mt-3 text-center text-[11px] text-[#3a6b4d]/50">
+                {getCopyrightText(SITE_NAME)}
+              </p>
+            </>
           )}
         </div>
       </div>
+
+      {user && (
+        <EditProfileModal
+          open={isEditOpen}
+          initialData={initialFormData}
+          avatarUrl={profile?.avatar_url ?? null}
+          isSaving={isSaving}
+          onCloseAction={() => setIsEditOpen(false)}
+          onSubmitAction={handleSaveProfile}
+          isDeletingAccount={isDeletingAccount}
+          onDeleteAccountAction={handleDeleteAccount}
+        />
+      )}
     </div>
   )
 }

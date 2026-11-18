@@ -1,5 +1,7 @@
 import { X } from 'lucide-react'
 import Link from 'next/link'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 interface AuthDrawerProps {
   isOpen: boolean;
@@ -12,8 +14,7 @@ export function AuthDrawer({ isOpen, onClose, sectionName }: AuthDrawerProps) {
   const mensagensPersonalizadas: Record<string, string> = {
     'Favoritos': 'Faça login ou crie sua conta para ver seus favoritos.',
     'Rotina': 'Faça login ou crie sua conta para registrar sua rotina.',
-    'Coleção': 'Faça login ou crie sua conta para ver seu arsenal de auto-cuidado.',
-    'Meu perfil': 'Faça login ou crie sua conta para acessar seu perfil.'
+    'Coleção': 'Faça login ou crie sua conta para ver seu arsenal de auto-cuidado.'
   }
 
   const mensagem = mensagensPersonalizadas[sectionName] || 'Para acessar essa seção, faça login ou crie sua conta. :)'
@@ -54,14 +55,14 @@ export function AuthDrawer({ isOpen, onClose, sectionName }: AuthDrawerProps) {
             <Link 
               href="/auth/login" 
               onClick={onClose} 
-              className="w-full flex justify-center bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-xl py-4 font-bold shadow-lg shadow-[#3a6b4d]/50 transition-all active:scale-95"
+              className={cn(buttonVariants({ variant: 'primary' }), 'w-full h-14 text-base')}
             >
               Fazer Login
             </Link>
             <Link 
               href="/auth/sign-up" 
               onClick={onClose} 
-              className="w-full flex justify-center border-2 border-[#5a9e74] text-[#3a6b4d] hover:bg-[#f0f5ed] bg-white/40 rounded-xl py-3 font-bold transition-all active:scale-95"
+              className={cn(buttonVariants({ variant: 'glass' }), 'w-full h-12 text-base')}
             >
               Criar Conta
             </Link>

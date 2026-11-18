@@ -47,7 +47,7 @@ export function RoutineHistoryModal({
           
           <div className="flex justify-between items-start">
             <div className="space-y-2">
-              <h2 className="text-xl font-black text-[#1e3c2c] uppercase tracking-widest">
+              <h2 className="text-xl font-bold text-[#3a6b4d] font-poppins">
                 Rotina de:
               </h2>
               <div className="flex items-center gap-2 pb-4">
@@ -86,7 +86,6 @@ export function RoutineHistoryModal({
           ) : (
             <div className="space-y-6">
               
-              {/* --- ROTINA DA MANHÃ --- */}
               <div className="bg-white/80 backdrop-blur-xl border border-white rounded-[32px] p-6 shadow-sm space-y-5">
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <div className="flex items-center gap-3">
@@ -162,7 +161,6 @@ export function RoutineHistoryModal({
                 )}
               </div>
 
-              {/* --- ROTINA DA NOITE --- */}
               <div className="bg-white/80 backdrop-blur-xl border border-white rounded-[32px] p-6 shadow-sm space-y-5">
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <div className="flex items-center gap-3">

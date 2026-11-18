@@ -14,7 +14,6 @@ export function ViewToggle({ currentView, onViewChange }: ViewToggleProps) {
     <div className="flex justify-center w-full my-2">
       <div className="bg-white/40 p-1 rounded-full flex items-center gap-1 backdrop-blur-md border border-[#8ec5a0]/30 shadow-sm">
         
-        {/* Botão Calendário */}
         <button
           onClick={() => onViewChange('calendar')}
           className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
@@ -27,7 +26,6 @@ export function ViewToggle({ currentView, onViewChange }: ViewToggleProps) {
           Calendário
         </button>
 
-        {/* Botão Linha do Tempo */}
         <button
           onClick={() => onViewChange('timeline')}
           className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${

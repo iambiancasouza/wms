@@ -13,17 +13,6 @@ export function useProducts(query: string, selectedCategory: string) {
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
-  const [showScrollTop, setShowScrollTop] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => setShowScrollTop(window.scrollY > 300)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
 
   const fetchProducts = useCallback(async () => {
     if (!user) {
@@ -129,8 +118,6 @@ export function useProducts(query: string, selectedCategory: string) {
     setEditingProduct,
     deletingProduct,
     setDeletingProduct,
-    showScrollTop,
-    scrollToTop,
     fetchProducts,
     confirmDelete,
     toggleFavorite

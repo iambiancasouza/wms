@@ -36,9 +36,10 @@ export function normalizeSkinMood(value: string): SkinMood | null {
 
 export const SKIN_MOOD_OPTIONS: SkinMoodOption[] = [
   {
+    // Guardado como 'normal' no banco; exibido como Radiante
     value: 'normal',
-    label: 'Normal',
-    description: 'Pele estável, confortável e sem excessos.'
+    label: 'Radiante',
+    description: 'Pele equilibrada, confortável e com viço.'
   },
   {
     value: 'dry',

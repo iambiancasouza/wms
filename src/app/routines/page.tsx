@@ -8,6 +8,7 @@ import { ViewToggle } from '@/components/routines/ViewToggle'
 import { RoutineTimeline } from '@/components/routines/RoutineTimeline'
 import { RoutineCalendar } from '@/components/routines/RoutineCalendar'
 import { RoutinesPageSkeleton } from '@/components/routines/RoutinesPageSkeleton'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { RoutineHistoryModal } from '@/components/modals/RoutineHistoryModal'
 import { JournalingModal } from '@/components/modals/JournalingModal'
 import { Product, Routine } from '@/types/db'
@@ -63,16 +64,9 @@ function RoutinesContent() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full min-h-screen px-5 pt-8 pb-20 flex flex-col gap-6"
+        className="w-full min-h-screen px-5 pt-2 pb-20 flex flex-col gap-6"
       >
-        <header className="z-10">
-          <h1 className="text-xl md:text-2xl font-bold text-[#3a6b4d] font-poppins tracking-tight">
-            Histórico
-          </h1>
-          <p className="text-[#3a6b4d]/70 text-sm mt-1">
-            Sua jornada de autocuidado.
-          </p>
-        </header>
+        <PageHeader title="Histórico" subtitle="Sua jornada de autocuidado." />
 
         <StreakCard routines={routines} />
         <ViewToggle currentView={view} onViewChange={setView} />

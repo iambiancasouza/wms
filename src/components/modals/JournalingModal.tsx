@@ -82,10 +82,10 @@ export function JournalingModal(props: JournalingModalProps) {
       </div>
 
       <div className="relative z-10 w-full min-h-full p-4 md:p-6 pb-6 md:pb-10 pt-[calc(env(safe-area-inset-top)+1.5rem)] md:pt-[calc(env(safe-area-inset-top)+2.5rem)]">
-        <div className="w-full max-w-2xl mx-auto bg-white/60 backdrop-blur-md border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-[40px] p-6 md:p-8 flex flex-col h-auto min-h-[85vh] relative overflow-hidden">
+        <div className="w-full max-w-2xl mx-auto bg-white/60 backdrop-blur-md border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-[32px] min-[360px]:rounded-[40px] p-5 min-[360px]:p-6 md:p-8 flex flex-col h-auto min-h-[85vh] relative overflow-hidden">
           <button
             onClick={props.onCloseAction}
-            className="absolute top-6 right-6 md:top-8 md:right-8 z-20 p-3 bg-white/70 backdrop-blur-sm rounded-full text-gray-400 border border-white hover:bg-white active:scale-95 transition-all shadow-sm"
+            className="absolute top-5 right-5 min-[360px]:top-6 min-[360px]:right-6 md:top-8 md:right-8 z-20 p-2.5 min-[360px]:p-3 bg-white/70 backdrop-blur-sm rounded-full text-gray-400 border border-white hover:bg-white active:scale-95 transition-all shadow-sm"
           >
             <X className="w-5 h-5" />
           </button>
@@ -177,9 +177,9 @@ function JournalingModalContent({
         direction === 'right' ? 'slide-in-from-right-8' : 'slide-in-from-left-8'
       }`}
     >
-      <div className="flex justify-between items-start pr-12">
-        <div className="space-y-2">
-          <h2 className="text-3xl font-bold text-[#3a6b4d] font-poppins tracking-tight">
+      <div className="flex justify-between items-start">
+        <div className="min-w-0 space-y-2">
+          <h2 className="pr-12 text-xl font-bold text-[#3a6b4d] font-poppins">
             {modalTitle}
           </h2>
 
@@ -191,7 +191,7 @@ function JournalingModalContent({
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <p className="text-[#5f8c73] text-[10px] font-bold uppercase tracking-[0.1em] flex items-center">
+            <p className="text-[#5f8c73] text-[10px] font-bold uppercase whitespace-nowrap tracking-[0.04em] min-[360px]:tracking-[0.1em] flex items-center">
               {formatDayOfWeek(activeDate)},{' '}
               {format(activeDate, "dd 'de' MMMM", { locale: ptBR })}
             </p>
@@ -293,7 +293,7 @@ function JournalingModalContent({
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-2">
         <div className="flex items-center justify-center ">
           <h4 className="text-[10px] font-black text-[#3a6b4d]/40 uppercase tracking-[0.2em]">
             Anotações
@@ -314,7 +314,8 @@ function JournalingModalContent({
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="w-full h-16 bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-2xl font-bold text-lg shadow-2xl shadow-[#3a6b4d]/20 flex items-center justify-center gap-3 transition-transform active:scale-95 disabled:opacity-70"
+          variant="primary"
+          className="w-full h-14 text-base gap-3 disabled:opacity-70"
         >
           {isSaving ? (
             <Loader2 className="w-6 h-6 animate-spin" />

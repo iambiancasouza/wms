@@ -21,6 +21,8 @@ const STREAK_RISK_TIME = '19:00'
 const EXPIRY_CHECK_TIME = '10:00'
 const STREAK_MIN_DAYS = 2
 const ROUTINE_HISTORY_DAYS = 400
+const PROCEDURE_EVE_TIME = '19:00'
+const PROCEDURE_DAY_TIME = '08:00'
 
 interface Reminder {
   kind: ReminderKind
@@ -164,6 +166,35 @@ async function getExpiryReminders(
   })
 }
 
+
+// Procedimento marcado: aviso na véspera à noite e outro no dia, de manhã
+async function getProcedureReminders(supabase: AdminClient, userId: string, local: LocalTime) {
+  const isEve = isWithinWindow(local, PROCEDURE_EVE_TIME)
+  const isDay = isWithinWindow(local, PROCEDURE_DAY_TIME)
+  if (!isEve && !isDay) return []
+
+  const targetKey = isEve ? addDaysToDateKey(local.dateKey, 1) : local.dateKey
+  const nextKey = addDaysToDateKey(targetKey, 1)
+  const { data: procedures, error } = await supabase
+    .from('procedures')
+    .select('id, name, date, next_session')
+    .eq('user_id', userId)
+    .or(
+      `and(date.gte.${targetKey},date.lt.${nextKey}),and(next_session.gte.${targetKey},next_session.lt.${nextKey})`
+    )
+
+  if (error) throw error
+
+  const kind: ReminderKind = isEve ? 'procedure_eve' : 'procedure_day'
+
+  // A data entra na chave: se a sessão for remarcada, o aviso volta a valer
+  return (procedures ?? []).map(procedure => ({
+    kind,
+    refKey: `${procedure.id}:${targetKey}`,
+    name: procedure.name
+  }))
+}
+
 // Registra os lembretes e devolve só os que ainda não tinham sido enviados
 async function claimReminders(
   supabase: AdminClient,
@@ -255,6 +286,21 @@ async function processUser(
         url: '/collection/products'
       })
     }
+  }
+
+  const procedures = await getProcedureReminders(supabase, userId, local)
+  const claimedProcedures = await claimReminders(supabase, userId, procedures)
+
+  for (const procedure of procedures) {
+    if (!claimedProcedures.has(`${procedure.kind}:${procedure.refKey}`)) continue
+    const isEve = procedure.kind === 'procedure_eve'
+    sent += await deliver(supabase, userId, {
+      title: isEve ? '📅 Procedimento amanhã' : '📅 Procedimento hoje',
+      body: isEve
+        ? `Amanhã você tem ${procedure.name}. Confira os cuidados antes da sessão.`
+        : `Hoje é dia de ${procedure.name}. Não esqueça!`,
+      url: '/collection/procedures'
+    })
   }
 
   return sent
