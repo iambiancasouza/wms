@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Poppins } from 'next/font/google'
 import './globals.css'
 import ClientLayout from '@/components/layout/ClientLayout'
+import { DESKTOP_SHELL_QUERY } from '@/lib/frame'
 import { Analytics } from "@vercel/analytics/next"
 import {
   SITE_ALTERNATE_NAMES,
@@ -18,7 +19,6 @@ const poppins = Poppins({
   variable: '--font-poppins'
 })
 
-// --- CONFIGURAÇÃO PWA E SEO (SERVER-SIDE) ---
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -88,11 +88,19 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <body
         className={`${inter.className} ${poppins.variable} antialiased w-full bg-[#f0f5ed]`}
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
+        {/* Tela grande, janela principal: marca o <html> antes de o app aparecer,
+            para o CSS esconder a versão de celular até a moldura carregar
+            (evita a "piscada" da tela anterior) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(window.self===window.top&&window.matchMedia('${DESKTOP_SHELL_QUERY}').matches)document.documentElement.dataset.desktopShell='1'`
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}

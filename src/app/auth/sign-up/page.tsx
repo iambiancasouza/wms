@@ -10,6 +10,9 @@ import { Label } from '@/components/ui/label'
 import { Loader2, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { showToast } from '@/providers/ToasterProvider'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
+import { isInsideAppFrame } from '@/lib/frame'
+import { getCopyrightText, PRIVACY_PATH, TERMS_PATH } from '@/lib/legal'
+import { SITE_NAME } from '@/lib/site'
 
 export default function SignUpPage() {
   const router = useRouter()
@@ -28,13 +31,20 @@ export default function SignUpPage() {
   const handleGoogleLogin = async () => {
     setIsGoogleLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      // Na versão de tela grande o app roda numa moldura, e o Google não abre
+      // dentro de molduras: nesse caso o login segue na janela principal
+      const isFramed = isInsideAppFrame()
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${location.origin}/auth/callback`
+          redirectTo: `${location.origin}/auth/callback`,
+          skipBrowserRedirect: isFramed
         }
       })
       if (error) throw error
+      if (isFramed && data?.url && window.top) {
+        window.top.location.href = data.url
+      }
     } catch (error) {
       console.error('Erro Google:', error)
       showToast.error('Erro ao iniciar login com Google')
@@ -70,8 +80,12 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-0 flex items-center justify-center overflow-hidden bg-[#f0f5ed] px-4 pb-16 md:pb-0">
+    <div className="fixed inset-0 z-0 overflow-hidden bg-[#f0f5ed]">
       <StaticLeaves />
+
+      {/* Camada que rola: o card fica centralizado quando cabe e rola quando a tela é baixa */}
+      <div className="relative z-10 h-full overflow-y-auto">
+      <div className="min-h-full flex flex-col items-center justify-center px-4 pt-6 pb-28">
 
       <div className="relative z-10 w-full max-w-[400px] bg-white/30 backdrop-blur-2xl border border-white/60 rounded-[32px] p-6 sm:p-8 shadow-[0_10px_40px_rgba(0,0,0,0.1)] ring-1 ring-inset ring-white/50 animate-in fade-in zoom-in-95 duration-500">
         <div className="relative w-full mb-6 flex flex-col items-center">
@@ -95,9 +109,9 @@ export default function SignUpPage() {
 
         <div className="space-y-4">
           <Button
-            variant="outline"
+            variant="glass"
             type="button"
-            className="w-full h-11 flex items-center justify-center gap-3 rounded-xl bg-white/50 backdrop-blur-md border border-[#5e9873]/20 ring-1 ring-inset ring-white/60 shadow-[0_4px_10px_rgba(0,0,0,0.05)] text-gray-700 font-bold hover:bg-white/70 hover:shadow-[0_6px_15px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-300 active:scale-95"
+            className="w-full h-11 gap-3 text-gray-700"
             onClick={handleGoogleLogin}
             disabled={isGoogleLoading || isLoading}
           >
@@ -123,7 +137,9 @@ export default function SignUpPage() {
                 />
               </svg>
             )}
-            <span>Continuar com Google</span>
+            <span>
+              Continuar com Google
+            </span>
           </Button>
 
           <div className="relative py-1">
@@ -202,7 +218,8 @@ export default function SignUpPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 mt-2 flex items-center justify-center rounded-xl bg-[#3a6b4d] ring-1 ring-inset ring-white/30 shadow-lg shadow-[#3a6b4d]/30 text-white font-bold text-base hover:bg-[#2a4f3a] hover:shadow-[#3a6b4d]/50 hover:-translate-y-0.5 transition-all duration-300 active:scale-95"
+              variant="primary"
+              className="w-full h-11 mt-2 text-base"
               disabled={isLoading || isGoogleLoading}
             >
               {isLoading ? (
@@ -212,10 +229,25 @@ export default function SignUpPage() {
               )}
             </Button>
           </form>
+
+          {/* Vale para o cadastro por e-mail e pelo Google */}
+          <p
+            className="!mt-2 text-center text-[10px] leading-snug text-gray-400"
+          >
+            Ao criar sua conta, você concorda com os{' '}
+            <Link href={TERMS_PATH} className="font-semibold text-[#5f8c73] hover:underline">
+              Termos de uso
+            </Link>{' '}
+            e a{' '}
+            <Link href={PRIVACY_PATH} className="font-semibold text-[#5f8c73] hover:underline">
+              Política de privacidade
+            </Link>
+            .
+          </p>
         </div>
 
         <div className="mt-6 text-center text-sm">
-          <p className="text-gray-600 font-medium">
+          <p className="text-gray-500 font-medium">
             Já tem uma conta?{' '}
             <Link
               href="/auth/login"
@@ -225,6 +257,12 @@ export default function SignUpPage() {
             </Link>
           </p>
         </div>
+      </div>
+
+      <p className="relative z-10 mt-6 text-center text-[11px] text-[#3a6b4d]/50">
+        {getCopyrightText(SITE_NAME)}
+      </p>
+      </div>
       </div>
     </div>
   )

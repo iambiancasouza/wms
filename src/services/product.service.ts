@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Product } from '@/types/db'
 import { createNotification } from '@/services/notification.service'
 import { clearHomeDataCache } from '@/lib/home-data-cache'
+import { countProductUses } from '@/lib/product-uses'
 
 export async function getProducts() {
   const supabase = createClient()
@@ -117,6 +118,15 @@ export async function openProductsIfClosed(
       )
     })
   )
+}
+
+// Quantas vezes cada produto foi usado nas rotinas do usuário
+export async function getProductUses() {
+  const supabase = createClient()
+  const { data, error } = await supabase.from('user_routines').select('products')
+
+  if (error) throw error
+  return countProductUses((data ?? []).map(routine => routine.products))
 }
 
 export async function getFavoriteProducts() {

@@ -43,8 +43,7 @@ export function RoutineCalendar({
   const completedDateSet = new Set(completedDates)
 
   return (
-    <div className="w-full bg-white/40 backdrop-blur-xl rounded-[32px] p-4 md:p-6 border-2 border-white/30 shadow-xl shadow-[#3a6b4d]/5">
-      {/* Cabeçalho do Calendário (Mês e Setas) */}
+    <div className="w-full bg-white/40 backdrop-blur-xl rounded-[32px] p-3 min-[360px]:p-4 md:p-6 border-2 border-white/30 shadow-xl shadow-[#3a6b4d]/5">
       <div className="flex justify-between items-center mb-5 px-1">
         <button
           onClick={prevMonth}
@@ -52,7 +51,7 @@ export function RoutineCalendar({
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <span className="font-bold text-[#3a6b4d] uppercase tracking-widest text-sm">
+        <span className="font-bold text-[#3a6b4d] uppercase whitespace-nowrap tracking-wider min-[360px]:tracking-widest text-sm">
           {format(currentMonth, 'MMMM yyyy', { locale: ptBR })}
         </span>
         <button
@@ -63,9 +62,7 @@ export function RoutineCalendar({
         </button>
       </div>
 
-      {/* Grade de Dias */}
       <div className="grid grid-cols-7 gap-y-3 gap-x-1 text-center">
-        {/* Dias da Semana */}
         {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => (
           <span
             key={`header-${i}`}
@@ -75,12 +72,10 @@ export function RoutineCalendar({
           </span>
         ))}
 
-        {/* Espaços vazios do início do mês */}
         {emptyDays.map(empty => (
           <div key={`empty-${empty}`} />
         ))}
 
-        {/* Dias do Mês */}
         {daysInMonth.map(day => {
           const dayKey = formatDateKey(day)
           const isToday = dayKey === todayKey
@@ -94,7 +89,7 @@ export function RoutineCalendar({
               <button
                 onClick={() => hasRoutine && onOpenDayDetailsAction(day)}
                 disabled={!hasRoutine && !isToday}
-                className={`w-9 h-9 flex items-center justify-center rounded-full text-sm font-bold transition-all
+                className={`w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 flex items-center justify-center rounded-full text-sm font-bold transition-all
                   ${
                     isToday
                       ? 'bg-[#3a6b4d]/70 text-white shadow-md'

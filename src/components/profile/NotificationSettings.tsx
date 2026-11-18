@@ -6,6 +6,8 @@ import type {
   DEFAULT_NOTIFICATION_PREFERENCES,
   NotificationPreferencesUpdate
 } from '@/types/notifications'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 interface Props {
   status: PushStatus
@@ -14,6 +16,8 @@ interface Props {
   onEnableAction: () => void
   onDisableAction: () => void
   onChangeAction: (changes: NotificationPreferencesUpdate) => void
+  // Dentro de outro cartão (ex.: menu do perfil): sem moldura e sem título próprio
+  embedded?: boolean
 }
 
 const statusMessages: Partial<Record<PushStatus, string>> = {
@@ -110,18 +114,27 @@ export function NotificationSettings({
   preferences,
   onEnableAction,
   onDisableAction,
-  onChangeAction
+  onChangeAction,
+  embedded = false
 }: Props) {
   const message = statusMessages[status]
 
   return (
-    <section className="rounded-[32px] border border-white/80 bg-white/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.05)] p-5 space-y-4">
-      <div className="flex items-center gap-2">
-        <Bell className="w-4 h-4 text-[#5f8c73]" />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#5f8c73]/60">
-          Notificações
-        </p>
-      </div>
+    <section
+      className={
+        embedded
+          ? 'px-2 pt-1 pb-2 space-y-4'
+          : 'rounded-[32px] border border-white/80 bg-white/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.05)] p-5 space-y-4'
+      }
+    >
+      {!embedded && (
+        <div className="flex items-center gap-2">
+          <Bell className="w-4 h-4 text-[#5f8c73]" />
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#5f8c73]/60">
+            Notificações
+          </p>
+        </div>
+      )}
 
       {status === 'checking' && (
         <div className="flex justify-center py-4">
@@ -140,7 +153,7 @@ export function NotificationSettings({
           <button
             onClick={onEnableAction}
             disabled={isBusy}
-            className="w-full h-12 flex items-center justify-center gap-2 bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-2xl font-bold shadow-lg shadow-[#3a6b4d]/20 transition-transform active:scale-95 disabled:opacity-70"
+            className={cn(buttonVariants({ variant: 'primary' }), 'w-full h-12 gap-2 disabled:opacity-70')}
           >
             {isBusy ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -199,7 +212,7 @@ export function NotificationSettings({
           <button
             onClick={onDisableAction}
             disabled={isBusy}
-            className="w-full h-11 flex items-center justify-center gap-2 bg-white/70 border border-white text-gray-500 hover:bg-white rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95 disabled:opacity-70"
+            className={cn(buttonVariants({ variant: 'glass' }), 'w-full h-11 gap-2 disabled:opacity-70')}
           >
             <BellOff className="w-4 h-4" />
             Desativar notificações

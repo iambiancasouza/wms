@@ -1,5 +1,10 @@
 export const INSTALL_PROMPT_DELAY_MS = 60 * 1000
 
+// Link com ?instalar=1 (usado no QR code da versão de tela grande): quem chega
+// por ele já quer usar no celular, então o convite aparece quase na hora
+export const INSTALL_QUERY_PARAM = 'instalar'
+export const INSTALL_PROMPT_QUICK_DELAY_MS = 1500
+
 export function isStandaloneDisplay() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||

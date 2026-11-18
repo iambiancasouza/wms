@@ -66,7 +66,7 @@ export function DeleteConfirmModal({
 
         </div>
 
-        <h3 className="text-lg font-bold text-gray-800 mb-1">
+        <h3 className="text-xl font-bold text-[#3a6b4d] font-poppins mb-1">
           {isConsumption ? 'Consumir 1 Unidade?' : 'Finalizar Produto?'}
         </h3>
 
@@ -79,16 +79,16 @@ export function DeleteConfirmModal({
         <div className="flex gap-3">
 
           <Button
-            variant="outline"
+            variant="glass"
             onClick={onClose}
-            className="flex-1 rounded-xl border-gray-200 h-9 text-xs hover:bg-white"
+            className="flex-1 h-10 text-xs"
           >
             Cancelar
           </Button>
 
           <Button
             onClick={onConfirm}
-            className={`flex-1 rounded-xl text-white h-9 text-xs shadow-lg ${
+            className={`flex-1 rounded-full text-white h-10 text-xs font-semibold border border-white/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_8px_20px_rgba(0,0,0,0.12)] active:scale-[0.98] ${
               isConsumption
                 ? 'bg-orange-500 hover:bg-orange-600'
                 : 'bg-red-500 hover:bg-red-600'

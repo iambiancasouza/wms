@@ -40,7 +40,6 @@ function NotificationItem({
   onDeleteAction: (notificationId: string) => void
 }) {
   const x = useMotionValue(0)
-  // O card vai sumindo conforme é arrastado para a esquerda
   const opacity = useTransform(x, [-SWIPE_DELETE_DISTANCE * 1.5, 0], [0.3, 1])
   const Icon = notification.type === 'reminder' ? Bell : Sparkles
 

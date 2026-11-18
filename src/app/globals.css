@@ -154,7 +154,6 @@ body,
     animation-timing-function: linear;
     animation-iteration-count: infinite;
   }
-
   @keyframes slideUpEnter {
     0% {
       transform: translateY(120%) scale(0.9);
@@ -183,5 +182,13 @@ body,
 
   .animate-exit-top {
     animation: slideUpExit 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+}
+
+/* Versão de tela grande: até a moldura com o app carregar, esconde a versão
+   de celular que o servidor desenha na janela principal (evita a "piscada") */
+@media (min-width: 1024px) {
+  html[data-desktop-shell] .app-root {
+    visibility: hidden;
   }
 }

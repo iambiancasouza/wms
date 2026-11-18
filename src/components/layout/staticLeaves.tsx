@@ -12,27 +12,25 @@ interface LeafProps {
   blur?: boolean
 }
 
+// As duas folhas mais escuras ficam mais transparentes para não brigarem
+// com o conteúdo
 const leafTypes = [
-  // Folha oval simples
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160">
     <path d="M50,0 C70,40 90,80 50,160 C10,80 30,40 50,0 Z" fill="#7db956"/>
     <path d="M50,0 C50,40 50,120 50,160" fill="none" stroke="#7db956" strokeOpacity="0.6" strokeWidth="2"/>
   </svg>`,
 
-  // Folha mais arredondada
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
     <path d="M60,0 C90,30 120,70 60,140 C0,70 30,30 60,0 Z" fill="#6ca744"/>
     <path d="M60,0 C60,40 60,100 60,140" fill="none" stroke="#6ca744" strokeOpacity="0.6" strokeWidth="2"/>
   </svg>`,
 
-  // Folha mais pontiaguda
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 180">
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 180" opacity="0.5">
     <path d="M50,0 C75,45 85,90 50,180 C15,90 25,45 50,0 Z" fill="#5b9333"/>
     <path d="M50,0 C50,45 50,135 50,180" fill="none" stroke="#5b9333" strokeOpacity="0.6" strokeWidth="2"/>
   </svg>`,
 
-  // Folha pequena
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100">
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100" opacity="0.4">
     <path d="M40,0 C60,25 70,50 40,100 C10,50 20,25 40,0 Z" fill="#4d8326"/>
     <path d="M40,0 C40,25 40,75 40,100" fill="none" stroke="#4d8326" strokeOpacity="0.6" strokeWidth="1.5"/>
   </svg>`,
@@ -58,7 +56,18 @@ function StaticLeaf({ size, left, top, rotation, type, blur }: LeafProps) {
   )
 }
 
-export function StaticLeaves() {
+// Esmaece as folhas no topo da tela para não brigarem com o título da página
+const FADE_TOP_MASK =
+  '[mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.6)_0,black_140px)]'
+
+export function StaticLeaves({
+  fadeTop = false,
+  opacity = 1
+}: {
+  fadeTop?: boolean
+  // Intensidade das folhas (0 a 1); páginas mais carregadas usam folhas mais suaves
+  opacity?: number
+}) {
   const [leaves, setLeaves] = useState<LeafProps[]>([])
 
   useEffect(() => {
@@ -80,7 +89,13 @@ export function StaticLeaves() {
   }, [])
 
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div
+      className={cn(
+        'fixed inset-0 overflow-hidden pointer-events-none z-0',
+        fadeTop && FADE_TOP_MASK
+      )}
+      style={opacity < 1 ? { opacity } : undefined}
+    >
       {leaves.map((leaf, index) => (
         <StaticLeaf key={index} {...leaf} />
       ))}

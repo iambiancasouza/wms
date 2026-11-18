@@ -4,7 +4,8 @@ import { Suspense, useMemo } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Package, Plus, ArrowUp, Loader2 } from 'lucide-react'
+import { Package, Plus, Loader2 } from 'lucide-react'
+import { ScrollTopButton } from '@/components/layout/ScrollTopButton'
 
 import { EditProductModal } from '@/components/modals/EditProductModal'
 import { DeleteConfirmModal } from '@/components/modals/DeleteConfirmModal'
@@ -68,7 +69,7 @@ function ProductsGrid({
         </p>
 
         <Link href="/collection/newProduct">
-          <Button className="bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-full px-8">
+          <Button variant="primary" className="h-11 px-8">
             Adicionar Novo
           </Button>
         </Link>
@@ -126,8 +127,6 @@ function ProductsContent() {
     setEditingProduct,
     deletingProduct,
     setDeletingProduct,
-    showScrollTop,
-    scrollToTop,
     fetchProducts,
     confirmDelete,
     toggleFavorite
@@ -160,17 +159,7 @@ function ProductsContent() {
         toggleFavorite={toggleFavorite}
       />
 
-      <button
-        onClick={scrollToTop}
-        className={`fixed bottom-[85px] right-8 z-20 p-3 rounded-full shadow-xl bg-[#8ec5a0]/90 text-white hover:bg-[#5a9e74]/10 hover:scale-110 transition-all duration-300 border border-white/20 ${
-          showScrollTop
-            ? 'opacity-100 translate-y-0'
-            : 'opacity-0 translate-y-10 pointer-events-none'
-        }`}
-        title="Voltar ao topo"
-      >
-        <ArrowUp className="w-6 h-6" />
-      </button>
+      <ScrollTopButton />
     </div>
   )
 }

@@ -36,3 +36,5 @@ export type ReminderKind =
   | 'streak_risk'
   | 'expiry_30'
   | 'expiry_7'
+  | 'procedure_eve'
+  | 'procedure_day'

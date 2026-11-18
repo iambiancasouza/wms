@@ -10,7 +10,6 @@ interface StreakCardProps {
 }
 
 export function StreakCard({ routines }: StreakCardProps) {
-  // Agora recebemos o hasRoutineToday direto do hook
   const { streak, nextGoal, progressPercent, hasRoutineToday } = useStreak(routines)
 
   return (
@@ -20,7 +19,6 @@ export function StreakCard({ routines }: StreakCardProps) {
       className="relative w-full overflow-hidden bg-white/30 backdrop-blur-md border border-white/1 rounded-3xl p-5 shadow-md"
     >
       <div className="flex items-start gap-4">
-        {/* Ícone com animação de "acender" */}
         <motion.div 
           className={`flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-md transition-colors duration-500 ${
             hasRoutineToday ? 'bg-[#3a6b4d]/15' : 'bg-gray-200/50'
@@ -40,7 +38,6 @@ export function StreakCard({ routines }: StreakCardProps) {
           />
         </motion.div>
 
-        {/* Textos */}
         <div className="flex-1">
           <h2 className="text-[#2f5e42] font-semibold leading-tight font-poppins">
             {streak > 0 
@@ -55,7 +52,6 @@ export function StreakCard({ routines }: StreakCardProps) {
         </div>
       </div>
 
-      {/* Barra de Progresso */}
       <div className="mt-5 w-full h-2.5 bg-[#8ec5a0]/20 rounded-full overflow-hidden">
         <motion.div
           initial={{ width: 0 }}

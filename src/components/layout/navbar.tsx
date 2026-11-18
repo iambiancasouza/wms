@@ -5,9 +5,9 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { X, Menu, LogOut } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/providers/UserAuthProvider'
-// import { Notifications } from '@/components/layout/Notifications'
+import { cn } from '@/lib/utils'
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -50,7 +50,6 @@ export function Navbar() {
            </div>
           </Link>
 
-          {/* Central Nav Links - Authenticated Only, hidden on mobile */}
           {isLoggedIn && (
             <nav className="hidden md:flex items-center justify-center flex-grow gap-8">
               <Link
@@ -116,14 +115,12 @@ export function Navbar() {
             ) : (
               <div className="hidden md:flex items-center gap-4">
                 {' '}
-                {/* User actions for authenticated desktop */}
                 <span className="text-xs text-gray-500 hidden xl:block">
                   Welcome back,{' '}
                   <span className="font-semibold text-[#3a6b4d] text-sm">
                     {userName}!
                   </span>
                 </span>
-                {/* <Notifications /> */}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -135,7 +132,6 @@ export function Navbar() {
                 </Button>
               </div>
             )}
-            {/* Mobile menu toggle - visible only on mobile (md:hidden) */}
             <div className="md:hidden flex gap-0.5 items-center">
               {isLoggedIn && (
               <button
@@ -155,7 +151,6 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Menu mobile */}
       {isMenuOpen && (
         <div className="lg:hidden absolute top-[4.25rem] left-2 right-2 sm:left-4 sm:right-4 bg-white bg-opacity-95 backdrop-blur-sm border border-[#e0e8dd] z-40 shadow-md rounded-2xl mt-1">
           <nav className="py-4 px-4 flex flex-col space-y-4">
@@ -209,7 +204,7 @@ export function Navbar() {
                 <Link
                   href="/auth/sign-up"
                   prefetch={false}
-                  className="text-sm font-medium text-white bg-gradient-to-r from-[#8ec5a0] to-[#5a9e74] hover:from-[#7ab88f] hover:to-[#4a8a63] p-2 rounded-md transition-colors text-center"
+                  className={cn(buttonVariants({ variant: 'primary' }), 'h-10')}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Criar conta

@@ -1,122 +1,110 @@
 'use client'
 
-import Image from 'next/image'
-import { Heart, Sparkles } from 'lucide-react'
+import Link from 'next/link'
+import { AnimatePresence } from 'framer-motion'
+import { Heart } from 'lucide-react'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { FavoriteCard } from '@/components/favorites/FavoriteCard'
+import { GLASS_CHIP, GLASS_SURFACE } from '@/components/profile/glass'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { useFavorites } from '@/hooks/useFavorites'
+import { ScrollTopButton } from '@/components/layout/ScrollTopButton'
+
+// Mosaico: o primeiro (mais usado) ocupa 2 colunas e 2 linhas; os demais
+// seguem um ciclo de cartões altos e quadrados, com alto alternando de lado
+const CYCLE = [
+  'row-span-2',
+  '',
+  '',
+  '',
+  'row-span-2',
+  ''
+]
+
+function getCellClass(index: number) {
+  if (index === 0) return 'col-span-2 row-span-2'
+  return CYCLE[(index - 1) % CYCLE.length]
+}
+
+const GRID_CLASS =
+  'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 grid-flow-row-dense auto-rows-[132px] sm:auto-rows-[160px] gap-2.5'
 
 export default function FavoritesPage() {
   const { favorites, isLoading, removeFavorite } = useFavorites()
+  const count = favorites.length
 
   return (
     <div className="relative min-h-screen pb-20 overflow-x-hidden bg-[#f0f5ed]">
       <div className="fixed inset-0 pointer-events-none z-0">
-        <StaticLeaves />
+        <StaticLeaves fadeTop />
       </div>
 
-      <div className="container mx-auto px-5 pt-8 relative z-10">
-        <div className="flex items-center gap-4 mb-8">
-          <h1 className="text-xl md:text-2xl font-bold text-[#3a6b4d] font-poppins tracking-tight">
-            Meus Favoritos
-          </h1>
+      <div className="container mx-auto px-5 pt-2 relative z-10">
+        <div className="mb-6 flex items-end justify-between gap-3">
+          <PageHeader
+            title="Meus Favoritos"
+            subtitle="Os produtos que sua pele mais ama."
+          />
+          {!isLoading && count > 0 && (
+            <span
+              aria-label={`${count} ${count === 1 ? 'favorito' : 'favoritos'}`}
+              className={`shrink-0 h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-semibold text-[#3a6b4d] ${GLASS_CHIP}`}
+            >
+              <Heart className="w-3.5 h-3.5 fill-[#5f8c73] text-[#5f8c73]" />
+              {count}
+            </span>
+          )}
         </div>
 
-        {/* --- LISTA DE FAVORITOS --- */}
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 justify-items-center">
-            {[1, 2, 3, 4].map(i => (
+          <div className={GRID_CLASS}>
+            {[0, 1, 2, 3, 4].map(index => (
               <div
-                key={i}
-                className="w-full aspect-[3/4] bg-white/40 animate-pulse rounded-2xl"
+                key={index}
+                className={`rounded-[24px] bg-white/50 animate-pulse ${getCellClass(index)}`}
               />
             ))}
           </div>
-        ) : favorites.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center animate-in zoom-in duration-300">
-            <div className="w-20 h-20 bg-white/60 backdrop-blur-md rounded-full flex items-center justify-center mb-4 shadow-sm relative">
-              <Heart className="w-10 h-10 text-gray-400" />
-              <div className="absolute top-0 right-0 w-6 h-6 bg-[#f0f5ed] rounded-full flex items-center justify-center border-2 border-white">
-                <span className="text-xs font-bold text-gray-500">0</span>
-              </div>
+        ) : count === 0 ? (
+          <div
+            className={`flex flex-col items-center text-center rounded-[28px] px-6 py-10 mt-4 ${GLASS_SURFACE}`}
+          >
+            <div className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-4 text-[#3a6b4d] bg-[linear-gradient(145deg,rgba(142,197,160,0.35),rgba(255,255,255,0.8))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_6px_14px_rgba(58,107,77,0.1)]">
+              <Heart className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-bold text-[#1e3c2c]">
+            <h3 className="font-poppins text-lg font-semibold text-[#2f5a40]">
               Nenhum favorito ainda
             </h3>
-            <p className="text-sm text-[#5f8c73] mb-6 max-w-xs mx-auto">
-              Você ainda não tem nenhum favorito.
+            <p className="text-sm text-[#3a6b4d]/65 max-w-xs mt-1 mb-6">
+              Toque no coração dos produtos da sua coleção para guardá-los aqui.
             </p>
+            <Link
+              href="/collection/products"
+              className={cn(buttonVariants({ variant: 'primary' }), 'h-11 px-8')}
+            >
+              Explorar minha coleção
+            </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 animate-in fade-in duration-500 pb-20">
-            {favorites.map(product => (
-              <div
-                key={product.id}
-                className="group relative w-full aspect-[3/4] rounded-[24px] overflow-hidden shadow-lg transition-all duration-300 bg-[#1e3c2c]"
-              >
-                {/* Imagem */}
-                {product.image_url ? (
-                  <Image
-                    src={product.image_url}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#2a4f3a] to-[#1e3c2c] flex items-center justify-center">
-                    <Sparkles className="text-white/20 w-10 h-10" />
-                  </div>
-                )}
-
-                {/* Overlay Escuro */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-90 transition-opacity duration-300" />
-
-                {/* Header Card (Status e Coração) */}
-                <div className="absolute top-0 left-0 w-full p-3 flex justify-between items-start z-20">
-                  <span
-                    className={`text-[9px] px-2.5 py-1 rounded-full font-black uppercase tracking-wider shadow-sm backdrop-blur-md ${
-                      product.status === 'open'
-                        ? 'bg-[#8ec5a0]/90 text-[#1e3c2c]'
-                        : product.status === 'finished'
-                          ? 'bg-[#c78255]/90 text-white'
-                          : 'bg-white/80 text-gray-700'
-                    }`}
-                  >
-                    {product.status === 'open'
-                      ? 'Em Uso'
-                      : product.status === 'finished'
-                        ? 'Acabou'
-                        : 'Fechado'}
-                  </span>
-
-                  <button
-                    onClick={e => {
-                      e.stopPropagation()
-                      removeFavorite(product)
-                    }}
-                    className="p-1.5 bg-black/20 backdrop-blur-md rounded-full text-red-400 hover:text-red-500 hover:scale-110 hover:bg-white/90 active:scale-95 transition-all"
-                    title="Remover dos favoritos"
-                  >
-                    <Heart className="w-4 h-4 fill-current drop-shadow-md" />
-                  </button>
-                </div>
-
-                {/* Footer Card */}
-                <div className="absolute bottom-0 left-0 w-full px-3 py-1 z-10 text-white flex flex-col justify-end h-full pointer-events-none">
-                  <div className="mt-auto pointer-events-auto">
-                    <h3 className="text-sm font-bold leading-tight mb-0.5 line-clamp-2 text-white shadow-black drop-shadow-md">
-                      {product.name}
-                    </h3>
-                    <p className="text-[10px] text-gray-300 mb-3 truncate font-medium">
-                      {product.brand}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className={`${GRID_CLASS} pb-20`}>
+            <AnimatePresence initial={false}>
+              {favorites.map((product, index) => (
+                <FavoriteCard
+                  key={product.id}
+                  product={product}
+                  isHero={index === 0}
+                  className={getCellClass(index)}
+                  onRemoveAction={removeFavorite}
+                />
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>
+
+      <ScrollTopButton />
     </div>
   )
 }

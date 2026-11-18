@@ -8,6 +8,8 @@ import { differenceInYears, parseISO } from 'date-fns'
 import { useOnboarding } from '@/providers/OnboardingProvider'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 interface Props {
   isOpen: boolean
@@ -221,7 +223,7 @@ export default function OnboardingModal({ isOpen, onCloseAction }: Props) {
                 {step < 3 && (
                   <>
                     <div className="space-y-2 mb-6 pr-12">
-                      <h2 className="text-xl font-semibold text-[#3a6b4d] font-poppins tracking-tight mt-2">
+                      <h2 className="text-xl font-bold text-[#3a6b4d] font-poppins mt-2">
                         Personalizar Experiência
                       </h2>
 
@@ -358,7 +360,7 @@ export default function OnboardingModal({ isOpen, onCloseAction }: Props) {
                         />
                       </div>
 
-                      <h2 className="text-3xl font-bold text-[#3a6b4d] mb-4">
+                      <h2 className="text-xl font-bold text-[#3a6b4d] font-poppins mb-4">
                         Tudo Certo!
                       </h2>
 
@@ -374,21 +376,20 @@ export default function OnboardingModal({ isOpen, onCloseAction }: Props) {
                   )}
                 </div>
 
-                {/* ACTION BUTTONS */}
                 {step < 3 && (
                   <div className="pt-8 w-full border-t border-white/50 mt-6">
                     {step === 0 && (
                       <div className="flex flex-row items-center justify-between gap-3 w-full">
                         <button
                           onClick={onCloseAction}
-                          className="flex-1 h-14 bg-white/70 border-white text-gray-500 hover:bg-white rounded-2xl font-bold text-lg shadow-md border-1 transition-all active:scale-95"
+                          className={cn(buttonVariants({ variant: 'glass' }), 'flex-1 h-14 text-base')}
                         >
                           Mais tarde
                         </button>
 
                         <button
                           onClick={nextStepAction}
-                          className="flex-1 h-14 bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-2xl font-bold text-lg shadow-md transition-transform active:scale-95"
+                          className={cn(buttonVariants({ variant: 'primary' }), 'flex-1 h-14 text-base')}
                         >
                           Continuar
                         </button>
@@ -399,7 +400,7 @@ export default function OnboardingModal({ isOpen, onCloseAction }: Props) {
                       <button
                         onClick={nextStepAction}
                         disabled={isSaving}
-                        className="w-full h-16 bg-[#3a6b4d] hover:bg-[#2a4f3a] text-white rounded-2xl font-bold text-lg shadow-2xl shadow-[#3a6b4d]/20 flex items-center justify-center gap-2 transition-transform active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+                        className={cn(buttonVariants({ variant: 'primary' }), 'w-full h-14 gap-2 text-base disabled:opacity-70 disabled:cursor-not-allowed')}
                       >
                         {isSaving ? (
                           <>
