@@ -8,7 +8,6 @@ import {
   Loader2,
   Upload,
   X,
-  DollarSign,
   Sun,
   Moon,
   Calendar
@@ -17,6 +16,7 @@ import { showToast } from '@/providers/ToasterProvider'
 import { Product } from '@/types/db'
 import { clearHomeDataCache } from '@/lib/home-data-cache'
 import { normalizeCategoryKey } from '@/lib/category'
+import { formatPriceInput, parsePrice, maskPrice } from '@/lib/price'
 
 export const Category = [
   {id: "all", label: "Todos"},
@@ -61,7 +61,7 @@ export function EditProductModal({
     usage: product.usage_frequency || 'both',
     status: product.status,
     quantity: product.quantity,
-    price: product.price || '',
+    price: formatPriceInput(product.price),
     opened_at: product.opened_at || '',
     expiry_date: product.expiry_date || '',
     review: product.review || ''
@@ -113,7 +113,7 @@ export function EditProductModal({
         }
       }
 
-      const priceValue = formData.price ? Number(formData.price) : null
+      const priceValue = parsePrice(formData.price)
 
       const { error } = await supabase
         .from('products')
@@ -321,15 +321,18 @@ export function EditProductModal({
                   Valor Pago
                 </Label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-4 w-4 h-4 text-gray-400" />
                   <Input
-                    type="number"
-                    step="0.01"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="R$ 0,00"
                     value={formData.price}
                     onChange={e =>
-                      setFormData({ ...formData, price: e.target.value })
+                      setFormData({
+                        ...formData,
+                        price: maskPrice(e.target.value)
+                      })
                     }
-                    className="rounded-xl border-gray-200 bg-gray-50/50 h-12 text-sm pl-9 w-full focus-visible:ring-[#3a6b4d]"
+                    className="rounded-xl border-gray-200 bg-gray-50/50 h-12 text-sm px-4 w-full focus-visible:ring-[#3a6b4d]"
                   />
                 </div>
               </div>

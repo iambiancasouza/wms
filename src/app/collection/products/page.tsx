@@ -3,8 +3,10 @@
 import { Suspense, useMemo } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { Package, Plus, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { EMPTY_STATE_GLASS } from '@/components/profile/glass'
 import { ScrollTopButton } from '@/components/layout/ScrollTopButton'
 
 import { EditProductModal } from '@/components/modals/EditProductModal'
@@ -18,6 +20,7 @@ import { Product } from '@/types/db'
 interface ProductsGridProps {
   filteredProducts: Product[]
   isLoading: boolean
+  isFiltered: boolean
   setEditingProduct: (product: Product | null) => void
   setDeletingProduct: (product: Product | null) => void
   toggleFavorite: (product: Product) => Promise<void>
@@ -26,6 +29,7 @@ interface ProductsGridProps {
 function ProductsGrid({
   filteredProducts,
   isLoading,
+  isFiltered,
   setEditingProduct,
   setDeletingProduct,
   toggleFavorite
@@ -42,7 +46,7 @@ function ProductsGrid({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 justify-items-center">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 justify-items-center">
         {[1, 2, 3, 4, 5, 6].map(i => (
           <div
             key={i}
@@ -53,25 +57,35 @@ function ProductsGrid({
     )
   }
 
+  if (filteredProducts.length === 0 && isFiltered) {
+    return (
+      <p className="py-10 text-center text-sm text-[#3a6b4d]/60">
+        Nenhum produto encontrado.
+      </p>
+    )
+  }
+
   if (filteredProducts.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center animate-in zoom-in duration-300">
-        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
-          <Package className="w-8 h-8 text-gray-300" />
+      <div
+        className={`flex flex-col items-center text-center rounded-[28px] px-6 py-10 mt-4 ${EMPTY_STATE_GLASS}`}
+      >
+        <div className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-4 text-[#3a6b4d] bg-[linear-gradient(145deg,rgba(142,197,160,0.35),rgba(255,255,255,0.8))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_6px_14px_rgba(58,107,77,0.1)]">
+          <Package className="w-7 h-7" />
         </div>
-
-        <h3 className="text-lg font-bold text-gray-600">
-          Nenhum produto encontrado
+        <h3 className="font-poppins text-lg font-semibold text-[#2f5a40]">
+          Nenhum produto ainda
         </h3>
-
-        <p className="text-sm text-gray-400 mb-6">
-          Comece adicionando itens à sua coleção.
+        <p className="text-sm text-[#3a6b4d]/65 max-w-xs mt-1 mb-6">
+          Adicione seus produtos para acompanhar a validade e montar suas
+          rotinas.
         </p>
-
-        <Link href="/collection/newProduct">
-          <Button variant="primary" className="h-11 px-8">
-            Adicionar Novo
-          </Button>
+        <Link
+          href="/collection/newProduct"
+          className={cn(buttonVariants({ variant: 'primary' }), 'h-11 px-8 gap-2')}
+        >
+          <Plus className="w-4 h-4" />
+          Adicionar produto
         </Link>
       </div>
     )
@@ -79,7 +93,7 @@ function ProductsGrid({
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 animate-in fade-in duration-500">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 animate-in fade-in duration-500">
         {visibleProducts.map(product => (
           <ProductCard
             key={product.id}
@@ -154,6 +168,7 @@ function ProductsContent() {
         key={`${query}-${selectedCategory}`}
         filteredProducts={filteredProducts}
         isLoading={isLoading}
+        isFiltered={Boolean(query) || selectedCategory !== 'all'}
         setEditingProduct={setEditingProduct}
         setDeletingProduct={setDeletingProduct}
         toggleFavorite={toggleFavorite}

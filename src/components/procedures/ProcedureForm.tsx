@@ -10,6 +10,7 @@ import {
   OTHER_PROCEDURE,
   PROCEDURE_TYPES
 } from '@/lib/procedure'
+import { maskPrice } from '@/lib/price'
 import type { ProcedureFormData } from '@/types/procedure'
 
 interface Props {
@@ -142,6 +143,23 @@ export function ProcedureForm({
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="space-y-1">
+        <Label htmlFor="procedure-price" className={LABEL_CLASS}>
+          Valor pago
+        </Label>
+        <div className="relative">
+          <Input
+            id="procedure-price"
+            type="text"
+            inputMode="numeric"
+            placeholder="R$ 0,00"
+            value={form.price}
+            onChange={event => update({ price: maskPrice(event.target.value) })}
+            className="rounded-xl border-gray-200 bg-gray-50/50 h-12 text-sm px-4 w-full focus-visible:ring-[#3a6b4d]"
+          />
+        </div>
       </div>
 
       <div className="space-y-1">

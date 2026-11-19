@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { ChevronDown } from 'lucide-react'
 import { useAuth } from '@/providers/UserAuthProvider'
+import { showToast } from '@/providers/ToasterProvider'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useSkinMood } from '@/hooks/useSkinMood'
 import { SkinMoodModal } from '@/components/modals/SkinMoodModal'
@@ -11,7 +12,7 @@ import { NotificationBell } from '@/components/headerMobile/NotificationBell'
 import { NotificationsSheet } from '@/components/headerMobile/NotificationsSheet'
 
 export function MobileHeader() {
-  const { isLoggedIn, userName, user } = useAuth()
+  const { isLoggedIn, isLoading: isAuthLoading, userName, user } = useAuth()
   const {
     notifications,
     unreadCount,
@@ -23,6 +24,13 @@ export function MobileHeader() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
 
   const openNotifications = () => {
+    if (isAuthLoading) return
+
+    if (!isLoggedIn) {
+      showToast.default('Faça login para ver suas notificações')
+      return
+    }
+
     setIsNotificationsOpen(true)
     refreshNotifications()
   }
@@ -51,7 +59,6 @@ export function MobileHeader() {
       <header
         className="
           fixed top-0 inset-x-0 z-[100]
-          lg:hidden
           pt-[calc(env(safe-area-inset-top)+12px)]
           pb-5
           px-4

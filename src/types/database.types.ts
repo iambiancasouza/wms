@@ -130,6 +130,7 @@ export type Database = {
           name: string
           next_session: string | null
           notes: string | null
+          price: number | null
           professional: string | null
           user_id: string
         }
@@ -140,6 +141,7 @@ export type Database = {
           name: string
           next_session?: string | null
           notes?: string | null
+          price?: number | null
           professional?: string | null
           user_id: string
         }
@@ -150,6 +152,7 @@ export type Database = {
           name?: string
           next_session?: string | null
           notes?: string | null
+          price?: number | null
           professional?: string | null
           user_id?: string
         }

@@ -187,8 +187,35 @@ body,
 
 /* Versão de tela grande: até a moldura com o app carregar, esconde a versão
    de celular que o servidor desenha na janela principal (evita a "piscada") */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   html[data-desktop-shell] .app-root {
     visibility: hidden;
+  }
+}
+
+/* Aviso "Gire o celular": só em telas de toque deitadas e baixas (celular).
+   Tablets deitados têm altura maior que 500px e não veem o aviso */
+.rotate-notice {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate-notice {
+    display: flex;
+  }
+}
+
+@keyframes rotateDevice {
+  0%, 20% { transform: rotate(-90deg); }
+  50%, 100% { transform: rotate(0deg); }
+}
+
+.animate-rotate-device {
+  animation: rotateDevice 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rotate-device {
+    animation: none;
   }
 }

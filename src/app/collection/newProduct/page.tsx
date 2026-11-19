@@ -13,7 +13,6 @@ import {
   Loader2,
   ChevronLeft,
   Calendar,
-  DollarSign,
   Sun,
   Moon
 } from 'lucide-react'
@@ -21,6 +20,7 @@ import { showToast } from '@/providers/ToasterProvider'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
 import { Product } from '@/types/db'
 import { clearHomeDataCache } from '@/lib/home-data-cache'
+import { parsePrice, maskPrice } from '@/lib/price'
 
 interface ProductFormData {
   name: string
@@ -99,9 +99,7 @@ export default function NewProductPage() {
         image_url = data.publicUrl
       }
 
-      const priceValue = formData.price
-        ? Number(formData.price.replace(',', '.'))
-        : null
+      const priceValue = parsePrice(formData.price)
 
       const newProduct: Omit<Product, 'id' | 'created_at'> = {
         user_id: user.id,
@@ -330,16 +328,18 @@ export default function NewProductPage() {
                 Valor Pago
               </Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-4 w-4 h-4 text-gray-400" />
                 <Input
-                  type="number"
-                  step="0.01"
-                  placeholder="0.00"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="R$ 0,00"
                   value={formData.price}
                   onChange={e =>
-                    setFormData({ ...formData, price: e.target.value })
+                    setFormData({
+                      ...formData,
+                      price: maskPrice(e.target.value)
+                    })
                   }
-                  className="rounded-xl border-gray-200 bg-gray-50/50 h-12 text-sm pl-9 w-full focus-visible:ring-[#3a6b4d]"
+                  className="rounded-xl border-gray-200 bg-gray-50/50 h-12 text-sm px-4 w-full focus-visible:ring-[#3a6b4d]"
                 />
               </div>
             </div>

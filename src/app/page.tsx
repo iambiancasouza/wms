@@ -12,10 +12,13 @@ import { HomeDataProvider, useHomeData } from '@/providers/HomeDataProvider'
 import { useTodayLocal } from '@/hooks/useTodayLocal'
 import { Product } from '@/types/db'
 import { formatDateKey } from '@/lib/date'
+import { useAuth } from '@/providers/UserAuthProvider'
+import { showToast } from '@/providers/ToasterProvider'
 
 function HomeContent() {
   const { routines, completedDates, allProducts, refresh, loading } = useHomeData()
   const { today, todayKey } = useTodayLocal()
+  const { isLoggedIn, isLoading: authLoading } = useAuth()
   const todayStr = todayKey
   const todayRoutines = routines.filter(r => r.routine_date === todayStr)
 
@@ -32,7 +35,12 @@ function HomeContent() {
   )
 
   const handleOpenJournalingAction = (period: 'diurna' | 'noturna') => {
-    if (!today) return
+    if (!today || authLoading) return
+
+    if (!isLoggedIn) {
+      showToast.default('Faça login para registrar sua rotina')
+      return
+    }
 
     const existingRoutine = todayRoutines.find(r => r.period === period)
 
