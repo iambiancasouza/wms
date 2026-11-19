@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { formatDateKey, normalizeDateKey, parseDateKey } from '@/lib/date'
+import { formatPriceInput } from '@/lib/price'
 import type { Procedure } from '@/types/db'
 import type {
   ProcedureFilter,
@@ -41,7 +42,6 @@ export const PROCEDURE_TYPES = [
   OTHER_PROCEDURE
 ]
 
-// Tipo selecionado no formulário a partir do nome salvo; nomes fora da lista caem em "Outros"
 export function getProcedureType(name: string) {
   if (!name) return ''
   return PROCEDURE_TYPES.includes(name) ? name : OTHER_PROCEDURE
@@ -52,6 +52,7 @@ export const EMPTY_PROCEDURE_FORM: ProcedureFormData = {
   professional: '',
   date: '',
   nextSession: '',
+  price: '',
   notes: ''
 }
 
@@ -63,6 +64,7 @@ export function toProcedureForm(procedure: Procedure): ProcedureFormData {
     nextSession: procedure.next_session
       ? normalizeDateKey(procedure.next_session)
       : '',
+    price: formatPriceInput(procedure.price),
     notes: procedure.notes ?? ''
   }
 }

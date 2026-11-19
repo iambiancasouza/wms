@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client'
+import { parsePrice } from '@/lib/price'
 import type { Procedure } from '@/types/db'
 import type { ProcedureFormData } from '@/types/procedure'
 
@@ -8,6 +9,7 @@ function toRow(data: ProcedureFormData) {
     professional: data.professional.trim() || null,
     date: data.date || null,
     next_session: data.nextSession || null,
+    price: parsePrice(data.price),
     notes: data.notes.trim() || null
   }
 }

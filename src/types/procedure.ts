@@ -5,6 +5,7 @@ export interface ProcedureFormData {
   professional: string
   date: string
   nextSession: string
+  price: string
   notes: string
 }
 

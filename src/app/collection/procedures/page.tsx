@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { ProcedureCard } from '@/components/procedures/ProcedureCard'
 import { ProcedureFormModal } from '@/components/modals/ProcedureFormModal'
 import { DeleteProcedureModal } from '@/components/modals/DeleteProcedureModal'
-import { GLASS_SURFACE } from '@/components/profile/glass'
+import { EMPTY_STATE_GLASS } from '@/components/profile/glass'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { showToast } from '@/providers/ToasterProvider'
 import { useProcedures } from '@/hooks/useProcedures'
@@ -38,6 +38,7 @@ function ProceduresContent() {
 
   const filter = toProcedureFilter(searchParams.get(PROCEDURE_STATUS_PARAM))
   const search = (searchParams.get('q') ?? '').trim().toLowerCase()
+  const isFiltered = filter !== 'all' || Boolean(search)
 
   const items = useMemo(() => withStatus(procedures), [procedures])
 
@@ -93,9 +94,9 @@ function ProceduresContent() {
               />
             ))}
           </div>
-        ) : procedures.length === 0 ? (
+        ) : procedures.length === 0 && !isFiltered ? (
           <div
-            className={`flex flex-col items-center text-center rounded-[28px] px-6 py-10 mt-4 ${GLASS_SURFACE}`}
+            className={`flex flex-col items-center text-center rounded-[28px] px-6 py-10 mt-4 ${EMPTY_STATE_GLASS}`}
           >
             <div className="w-16 h-16 rounded-[22px] flex items-center justify-center mb-4 text-[#3a6b4d] bg-[linear-gradient(145deg,rgba(142,197,160,0.35),rgba(255,255,255,0.8))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_6px_14px_rgba(58,107,77,0.1)]">
               <Sparkles className="w-7 h-7" />

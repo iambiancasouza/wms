@@ -11,6 +11,7 @@ import { useInstallPromptContext } from '@/providers/InstallPromptProvider'
 import OnboardingModal from '@/components/modals/OnboardingModal'
 import InstallAppModal from '@/components/modals/InstallAppModal'
 import { DesktopShell } from '@/components/layout/DesktopShell'
+import { RotateDeviceNotice } from '@/components/layout/RotateDeviceNotice'
 import { useDesktopShell } from '@/hooks/useDesktopShell'
 import { FRAME_ROUTE_MESSAGE, isInsideAppFrame } from '@/lib/frame'
 
@@ -85,6 +86,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
         onCloseAction={dismissInstallPrompt}
       />
       <BottomNavbar />
+      <RotateDeviceNotice />
     </div>
   )
 }

@@ -42,7 +42,7 @@ function AddCardSkeleton() {
 export function ProductsPageSkeleton() {
   return (
     <div className="container mx-auto px-5 pb-20 mt-4">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 justify-items-center">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 justify-items-center">
         {Array.from({ length: 6 }).map((_, i) => (
           <SkeletonCard key={`product-skeleton-${i}`} />
         ))}
