@@ -2,6 +2,8 @@
 
 import { useRef } from 'react'
 import Image from 'next/image'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { Droplet, Loader2, Pencil, UserRound } from 'lucide-react'
 import { AVATAR_ACCEPTED_TYPES } from '@/lib/profile'
 import { GLASS_CHIP, GLASS_SURFACE } from '@/components/profile/glass'
@@ -9,7 +11,7 @@ import { cn } from '@/lib/utils'
 
 interface Props {
   name: string
-  email: string
+  memberSince: string | null
   age: number | null
   skinLabel: string | null
   avatarUrl: string | null
@@ -20,7 +22,7 @@ interface Props {
 
 export function ProfileCard({
   name,
-  email,
+  memberSince,
   age,
   skinLabel,
   avatarUrl,
@@ -29,6 +31,9 @@ export function ProfileCard({
   onAvatarSelectAction
 }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const sinceLabel = memberSince
+    ? format(new Date(memberSince), "MMMM 'de' yyyy", { locale: ptBR })
+    : null
 
   return (
     <section
@@ -96,7 +101,7 @@ export function ProfileCard({
         </h2>
         <p className="text-[13px] text-[#4f7a60]">
           {age !== null ? `${age} anos · ` : ''}
-          {email}
+          {sinceLabel ? `SkinLover desde ${sinceLabel}` : 'SkinLover'}
         </p>
       </div>
 

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client'
 import { formatDateKey, normalizeDateKey } from '@/lib/date'
+import { getAverageDays } from '@/lib/finished'
 import {
   addDays,
   AVATAR_ACCEPTED_TYPES,
@@ -135,7 +136,8 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   const weekAgo = addDays(today, -6)
   weekAgo.setHours(0, 0, 0, 0)
 
-  const [products, procedures, routines, skinMoods] = await Promise.all([
+  const [products, procedures, routines, skinMoods, finished] =
+    await Promise.all([
     supabase
       .from('products')
       .select('status, expiry_date')
@@ -153,11 +155,19 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
       .from('skin_moods')
       .select('moods, created_at')
       .eq('user_id', userId)
-      .gte('created_at', weekAgo.toISOString())
+      .gte('created_at', weekAgo.toISOString()),
+    supabase
+      .from('finished_products')
+      .select('duration_days')
+      .eq('user_id', userId)
   ])
 
   const error =
-    products.error || procedures.error || routines.error || skinMoods.error
+    products.error ||
+    procedures.error ||
+    routines.error ||
+    skinMoods.error ||
+    finished.error
   if (error) throw error
 
   const productRows = products.data ?? []
@@ -193,6 +203,10 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
     procedures: {
       total: procedures.data?.length ?? 0,
       nextDate
+    },
+    finished: {
+      total: finished.data?.length ?? 0,
+      averageDays: getAverageDays(finished.data ?? [])
     },
     routines: {
       total: routines.data?.length ?? 0,

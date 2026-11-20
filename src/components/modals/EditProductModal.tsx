@@ -10,13 +10,22 @@ import {
   X,
   Sun,
   Moon,
-  Calendar
+  Calendar,
+  Trash2
 } from 'lucide-react'
 import { showToast } from '@/providers/ToasterProvider'
 import { Product } from '@/types/db'
 import { clearHomeDataCache } from '@/lib/home-data-cache'
 import { normalizeCategoryKey } from '@/lib/category'
 import { formatPriceInput, parsePrice, maskPrice } from '@/lib/price'
+import { formatDateKey } from '@/lib/date'
+import { GLASS_CHIP } from '@/components/profile/glass'
+
+const STATUS_OPTIONS = [
+  { value: 'closed', label: 'Fechado' },
+  { value: 'open', label: 'Em Uso' },
+  { value: 'paused', label: 'Pausar' }
+] as const
 
 export const Category = [
   {id: "all", label: "Todos"},
@@ -39,11 +48,13 @@ export const Category = [
 export function EditProductModal({
   product,
   onClose,
-  onUpdate
+  onUpdate,
+  onDeleteAction
 }: {
   product: Product
   onClose: () => void
   onUpdate: () => void
+  onDeleteAction: (product: Product) => void
 }) {
   const supabase = createClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -64,8 +75,25 @@ export function EditProductModal({
     price: formatPriceInput(product.price),
     opened_at: product.opened_at || '',
     expiry_date: product.expiry_date || '',
+    paused_at: product.paused_at?.slice(0, 10) || '',
     review: product.review || ''
   })
+
+  // A data da pausa só é marcada ao pausar; continuar pausado mantém a data
+  // original, que conta os 30 dias do lembrete
+  const setStatus = (status: 'closed' | 'open' | 'paused') =>
+    setFormData(current => ({
+      ...current,
+      status,
+      opened_at:
+        status === 'closed'
+          ? current.opened_at
+          : current.opened_at || formatDateKey(new Date()),
+      paused_at:
+        status === 'paused'
+          ? current.paused_at || formatDateKey(new Date())
+          : ''
+    }))
 
   const usageOptions = ['am', 'both', 'pm']
   const activeIndex =
@@ -128,6 +156,10 @@ export function EditProductModal({
           opened_at:
             formData.status === 'closed' ? null : formData.opened_at || null,
           expiry_date: formData.expiry_date || null,
+          paused_at:
+            formData.status === 'paused'
+              ? formData.paused_at || formatDateKey(new Date())
+              : null,
           review: formData.review,
           image_url: image_url
         })
@@ -340,31 +372,22 @@ export function EditProductModal({
 
             <div className="space-y-1.5">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
-                Estado Inicial
+                Estado
               </Label>
-              <div className="flex p-1 bg-gray-100/80 rounded-xl border border-gray-200/50 relative w-full h-12">
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, status: 'closed' })}
-                  className={`flex-1 text-xs font-bold rounded-lg transition-all duration-200 ${formData.status === 'closed' ? 'bg-white text-[#3a6b4d] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                  Fechado
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFormData({
-                      ...formData,
-                      status: 'open',
-                      opened_at:
-                        formData.opened_at ||
-                        new Date().toISOString().split('T')[0]
-                    })
-                  }
-                  className={`flex-1 text-xs font-bold rounded-lg transition-all duration-200 ${formData.status === 'open' ? 'bg-white text-[#3a6b4d] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                  Em Uso
-                </button>
+              <div
+                className={`w-full p-1 rounded-full grid grid-cols-3 gap-1 ${GLASS_CHIP}`}
+              >
+                {STATUS_OPTIONS.map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={formData.status === option.value}
+                    onClick={() => setStatus(option.value)}
+                    className={`h-10 text-xs font-bold rounded-full transition-all duration-300 ${formData.status === option.value ? 'bg-white text-[#3a6b4d] shadow-[0_2px_8px_rgba(58,107,77,0.12),inset_0_1px_0_#ffffff]' : 'text-[#3a6b4d]/55 hover:text-[#3a6b4d]'}`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -444,6 +467,15 @@ export function EditProductModal({
                 )}
               </Button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onDeleteAction(product)}
+              className="mx-auto mt-1 h-10 px-4 flex items-center gap-1.5 rounded-full text-xs font-semibold text-red-500/80 hover:text-red-600 hover:bg-red-50 transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Excluir produto
+            </button>
           </form>
         </div>
       </div>

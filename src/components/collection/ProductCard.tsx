@@ -1,5 +1,12 @@
 import Image from 'next/image'
-import { Sparkles, Package, Heart, Calendar, Edit2, Trash2 } from 'lucide-react'
+import {
+  Sparkles,
+  Package,
+  Heart,
+  Calendar,
+  CheckCircle2,
+  Edit2
+} from 'lucide-react'
 import { Product } from '@/types/db'
 
 const formatDate = (dateString: string | null) => {
@@ -20,12 +27,12 @@ export function ProductCard({
   product,
   onToggleFavorite,
   onEdit,
-  onDelete
+  onFinish
 }: {
   product: Product
   onToggleFavorite: (p: Product) => void
   onEdit: (p: Product) => void
-  onDelete: (p: Product) => void
+  onFinish: (p: Product) => void
 }) {
   const quantity = product.quantity ?? 1
   const brand = product.brand ?? ''
@@ -57,16 +64,20 @@ export function ProductCard({
             ${
               product.status === 'open'
                 ? 'bg-[#3a6b4d] text-white'
-                : product.status === 'finished'
-                  ? 'bg-red-500 text-white'
-                  : 'bg-gray-500 text-white'
+                : product.status === 'paused'
+                  ? 'bg-[#b8770f] text-white'
+                  : product.status === 'finished'
+                    ? 'bg-red-500 text-white'
+                    : 'bg-gray-500 text-white'
             }`}
           >
             {product.status === 'open'
               ? 'Em Uso'
-              : product.status === 'finished'
-                ? 'Acabou'
-                : 'Fechado'}
+              : product.status === 'paused'
+                ? 'Pausado'
+                : product.status === 'finished'
+                  ? 'Acabou'
+                  : 'Fechado'}
           </span>
 
           {showStockBadge && (
@@ -115,25 +126,29 @@ export function ProductCard({
 
             <div className="flex gap-1">
               <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation()
                   onEdit(product)
                 }}
-                className="w-8 h-8 rounded-full text-white/80 hover:text-green-500 hover:bg-white/10 flex items-center justify-center transition-all"
+                aria-label="Editar"
                 title="Editar"
+                className="w-8 h-8 rounded-full text-white/80 hover:text-green-500 hover:bg-white/10 flex items-center justify-center transition-all active:scale-90"
               >
                 <Edit2 className="w-5 h-5" />
               </button>
 
               <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation()
-                  onDelete(product)
+                  onFinish(product)
                 }}
-                className="w-9 h-9 rounded-full text-white/80 hover:text-red-500 hover:bg-white/10 flex items-center justify-center transition-all"
-                title={quantity > 1 ? 'Consumir 1 Unidade' : 'Finalizar'}
+                aria-label="Terminei"
+                title="Terminei"
+                className="w-8 h-8 rounded-full text-white/80 hover:text-green-400 hover:bg-white/10 flex items-center justify-center transition-all active:scale-90"
               >
-                <Trash2 className="w-5 h-5" />
+                <CheckCircle2 className="w-5 h-5" />
               </button>
             </div>
           </div>

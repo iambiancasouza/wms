@@ -29,6 +29,10 @@ export interface ProfileStats {
     total: number
     nextDate: string | null
   }
+  finished: {
+    total: number
+    averageDays: number | null
+  }
   routines: {
     total: number
     week: WeekDay[]

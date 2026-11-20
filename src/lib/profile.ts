@@ -52,7 +52,6 @@ export function addDays(date: Date, days: number) {
   return result
 }
 
-// Maior sequência de dias seguidos com rotina registrada
 export function getLongestStreak(dateKeys: string[]) {
   const times = Array.from(new Set(dateKeys))
     .map(key => parseDateKey(key).getTime())

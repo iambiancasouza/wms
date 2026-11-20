@@ -1,6 +1,9 @@
 import { createClient } from '@/lib/supabase/client'
 import { Product } from '@/types/db'
-import { openProductsIfClosed } from '@/services/product.service'
+import {
+  openProductsIfClosed,
+  resumePausedProducts
+} from '@/services/product.service'
 import { format } from 'date-fns'
 
 function throwRoutineError(error: {
@@ -43,6 +46,7 @@ export async function createRoutine(
   if (error) throwRoutineError(error)
 
   await openProductsIfClosed(supabase, products, routineDate)
+  await resumePausedProducts(supabase, products)
 }
 
 export async function updateRoutine(
@@ -66,6 +70,7 @@ export async function updateRoutine(
   if (error) throwRoutineError(error)
 
   await openProductsIfClosed(supabase, products, routineDate)
+  await resumePausedProducts(supabase, products)
 }
 
 export async function deleteRoutine(routineId: string) {

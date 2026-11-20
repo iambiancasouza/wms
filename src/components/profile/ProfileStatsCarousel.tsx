@@ -6,11 +6,13 @@ import Link from 'next/link'
 import {
   CalendarCheck,
   CalendarDays,
+  Check,
   Droplet,
   Flame,
   Sparkles
 } from 'lucide-react'
 import { formatShortDate } from '@/lib/profile'
+import { FINISHED_PATH } from '@/lib/finished'
 import { STAT_CARD_GLASS } from '@/components/profile/glass'
 import type { ProfileStats } from '@/types/profile'
 
@@ -270,6 +272,20 @@ export function ProfileStatsCarousel({
                   vencendo
                 </Caption>
               </div>
+            </StatCard>
+
+            <StatCard
+              href={FINISHED_PATH}
+              icon={<Check className="w-[15px] h-[15px]" strokeWidth={2.6} />}
+              label="Terminados"
+              texturePosition="55% 55%"
+            >
+              <BigNumber value={stats.finished.total} />
+              <Caption>
+                {stats.finished.averageDays
+                  ? `${stats.finished.averageDays} dias em média`
+                  : 'Nenhum ainda'}
+              </Caption>
             </StatCard>
 
             <StatCard

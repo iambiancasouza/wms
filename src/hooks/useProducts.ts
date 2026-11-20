@@ -3,7 +3,13 @@ import { Product } from '@/types/db'
 import { showToast } from '@/providers/ToasterProvider'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { withTimeout } from '@/lib/async'
-import { getProducts, toggleFavoriteProduct, deleteProduct } from '@/services/product.service'
+import {
+  getProducts,
+  toggleFavoriteProduct,
+  finishProduct,
+  removeProduct,
+  type FinishDetails
+} from '@/services/product.service'
 import { normalizeCategoryKey } from '@/lib/category'
 
 export function useProducts(query: string, selectedCategory: string) {
@@ -12,7 +18,9 @@ export function useProducts(query: string, selectedCategory: string) {
   const [isLoading, setIsLoading] = useState(true)
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
+  const [finishingProduct, setFinishingProduct] = useState<Product | null>(null)
+  const [removingProduct, setRemovingProduct] = useState<Product | null>(null)
+  const [isProcessing, setIsProcessing] = useState(false)
 
   const fetchProducts = useCallback(async () => {
     if (!user) {
@@ -42,21 +50,22 @@ export function useProducts(query: string, selectedCategory: string) {
     fetchProducts()
   }, [authLoading, fetchProducts])
 
-  const confirmDelete = async () => {
-    if (!deletingProduct) return
+  const confirmFinish = async (details: FinishDetails) => {
+    if (!finishingProduct) return
+    const product = finishingProduct
 
     try {
-      const result = await deleteProduct(deletingProduct)
-      
-      const durationMsg = result.diffDays ? `Duração: ${result.diffDays} dias.` : ''
+      setIsProcessing(true)
+      const result = await finishProduct(product, details)
+      const durationMsg = result.days ? `Durou ${result.days} dias.` : ''
 
       if (result.action === 'decremented') {
         setProducts(current =>
           current.map(p =>
-            p.id === deletingProduct.id
+            p.id === product.id
               ? {
                   ...p,
-                  quantity: result.newQty!,
+                  quantity: result.newQty,
                   status: 'closed',
                   opened_at: null,
                   expiry_date: null
@@ -64,16 +73,35 @@ export function useProducts(query: string, selectedCategory: string) {
               : p
           )
         )
-        showToast.success(`1 unidade finalizada. ${durationMsg || 'Estoque atualizado.'}`)
+        showToast.success(`Frasco novo na coleção! ${durationMsg}`.trim())
       } else {
-        setProducts(current => current.filter(p => p.id !== deletingProduct.id))
-        showToast.success(`Produto finalizado! ${durationMsg}`)
+        setProducts(current => current.filter(p => p.id !== product.id))
+        showToast.success(`Produto terminado! ${durationMsg}`.trim())
       }
+      setFinishingProduct(null)
     } catch (error) {
       console.error(error)
-      showToast.error('Erro ao processar')
+      showToast.error('Não foi possível salvar. Tente de novo.')
     } finally {
-      setDeletingProduct(null)
+      setIsProcessing(false)
+    }
+  }
+
+  const confirmRemove = async () => {
+    if (!removingProduct) return
+    const product = removingProduct
+
+    try {
+      setIsProcessing(true)
+      await removeProduct(product)
+      setProducts(current => current.filter(p => p.id !== product.id))
+      showToast.default('Cadastro excluído.')
+      setRemovingProduct(null)
+    } catch (error) {
+      console.error(error)
+      showToast.error('Não foi possível excluir. Tente de novo.')
+    } finally {
+      setIsProcessing(false)
     }
   }
 
@@ -116,10 +144,14 @@ export function useProducts(query: string, selectedCategory: string) {
     isLoading,
     editingProduct,
     setEditingProduct,
-    deletingProduct,
-    setDeletingProduct,
+    finishingProduct,
+    setFinishingProduct,
+    removingProduct,
+    setRemovingProduct,
+    isProcessing,
     fetchProducts,
-    confirmDelete,
+    confirmFinish,
+    confirmRemove,
     toggleFavorite
   }
 }
