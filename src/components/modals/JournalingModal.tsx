@@ -1,13 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   X,
   Plus,
   Check,
   Loader2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Play
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -133,6 +135,24 @@ function JournalingModalContent({
       normalizeCategoryKey(p.category) === normalizeCategoryKey(selectedCategory)
   )
 
+  // Produto pausado pede confirmação antes de entrar; o status só volta para
+  // "Em uso" quando a rotina é salva, então adicionar e tirar não muda nada
+  const [pendingPaused, setPendingPaused] = useState<Product | null>(null)
+
+  const handleProductClick = (product: Product) => {
+    const isInRoutine = routineItems.some(item => item.id === product.id)
+    if (product.status === 'paused' && !isInRoutine) {
+      setPendingPaused(product)
+      return
+    }
+    toggleProductSelection(product)
+  }
+
+  const confirmPausedProduct = () => {
+    if (pendingPaused) toggleProductSelection(pendingPaused)
+    setPendingPaused(null)
+  }
+
   const toggleProductSelection = (product: Product) => {
     setRoutineItems(prev => {
       const isSelected = prev.some(item => item.id === product.id)
@@ -248,7 +268,7 @@ function JournalingModalContent({
               return (
                 <button
                   key={p.id}
-                  onClick={() => toggleProductSelection(p)}
+                  onClick={() => handleProductClick(p)}
                   className={`inline-flex items-center gap-3 px-2.5 py-2 rounded-xl border shadow-md transition-all active:scale-95
                     ${
                       isItemInRoutine
@@ -259,6 +279,9 @@ function JournalingModalContent({
                   <div className="flex flex-col items-start min-w-0">
                     <span className="text-[9px] font-bold text-[#3a6b4d]/60 uppercase tracking-widest truncate">
                       {p.brand}
+                      {p.status === 'paused' && (
+                        <span className="ml-1.5 text-[#b8770f]">· Pausado</span>
+                      )}
                     </span>
                     <p className="font-bold text-xs truncate max-w-[150px]">
                       {p.name}
@@ -327,6 +350,59 @@ function JournalingModalContent({
           )}
         </Button>
       </div>
+
+      {pendingPaused &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 glass-overlay animate-in fade-in duration-300"
+            onClick={() => setPendingPaused(null)}
+          >
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="resume-product-title"
+              className="bg-white rounded-[32px] w-full max-w-xs p-6 shadow-2xl border border-white/60 text-center relative ring-1 ring-black/5"
+              onClick={event => event.stopPropagation()}
+            >
+              <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-3 ring-1 bg-[#b8770f]/10 ring-[#b8770f]/20">
+                <Play className="w-6 h-6 text-[#b8770f] fill-[#b8770f]/20" />
+              </div>
+
+              <h3
+                id="resume-product-title"
+                className="text-xl font-bold text-[#3a6b4d] font-poppins mb-1"
+              >
+                Voltar a usar?
+              </h3>
+
+              <p className="text-gray-500 text-xs mb-5 px-2 leading-relaxed">
+                <span className="font-semibold text-gray-600">
+                  {pendingPaused.name}
+                </span>{' '}
+                está pausado. Ao salvar a rotina, ele volta para &quot;Em
+                uso&quot;.
+              </p>
+
+              <div className="flex gap-3">
+                <Button
+                  variant="glass"
+                  onClick={() => setPendingPaused(null)}
+                  className="flex-1 h-10 text-xs"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={confirmPausedProduct}
+                  className="flex-1 h-10 text-xs"
+                >
+                  Adicionar
+                </Button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

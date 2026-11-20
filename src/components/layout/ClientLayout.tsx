@@ -18,6 +18,7 @@ import { FRAME_ROUTE_MESSAGE, isInsideAppFrame } from '@/lib/frame'
 const PAGES_WITH_OWN_LEAVES = [
   '/profile',
   '/favorites',
+  '/profile/finished',
   '/auth/login',
   '/auth/sign-up',
   '/collection/newProduct',
@@ -96,7 +97,6 @@ export default function ClientLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Tela grande: painel + app em largura de celular (o app roda na moldura)
   const isDesktopShell = useDesktopShell()
   if (isDesktopShell) return <DesktopShell />
 

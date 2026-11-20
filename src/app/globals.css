@@ -25,7 +25,6 @@ body {
 }
 
 
-/* --- SCROLLBAR off --- */
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
@@ -131,7 +130,6 @@ body,
     -webkit-backdrop-filter: blur(40px) saturate(150%);
   }
 
-  /* Animations */
   @keyframes fall {
     0% {
       transform: translateY(0) rotate(0deg);

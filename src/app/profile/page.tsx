@@ -12,6 +12,7 @@ import { NotificationSettings } from '@/components/profile/NotificationSettings'
 import { ProfileCard } from '@/components/profile/ProfileCard'
 import { ProfileStatsCarousel } from '@/components/profile/ProfileStatsCarousel'
 import { ProfileMenu } from '@/components/profile/ProfileMenu'
+import { ProfileHistory } from '@/components/profile/ProfileHistory'
 import { TopProducts } from '@/components/profile/TopProducts'
 import { EditProfileModal } from '@/components/modals/EditProfileModal'
 import { buttonVariants } from '@/components/ui/button'
@@ -174,7 +175,7 @@ export default function ProfilePage() {
             <>
               <ProfileCard
                 name={displayName}
-                email={user.email ?? ''}
+                memberSince={user.created_at ?? profile?.created_at ?? null}
                 age={getAge(birthDate)}
                 skinLabel={formatSkinTypes(profile?.skin_type)}
                 avatarUrl={profile?.avatar_url ?? null}
@@ -188,6 +189,10 @@ export default function ProfilePage() {
               <TopProducts
                 products={stats?.topProducts ?? []}
                 isLoading={isLoadingStats}
+              />
+
+              <ProfileHistory
+                finishedCount={stats?.finished.total ?? null}
               />
 
               <ProfileMenu

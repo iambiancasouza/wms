@@ -23,6 +23,8 @@ const STREAK_MIN_DAYS = 2
 const ROUTINE_HISTORY_DAYS = 400
 const PROCEDURE_EVE_TIME = '19:00'
 const PROCEDURE_DAY_TIME = '08:00'
+const PAUSED_CHECK_TIME = '10:00'
+const PAUSED_REMINDER_DAYS = 30
 
 interface Reminder {
   kind: ReminderKind
@@ -35,7 +37,6 @@ function isWithinWindow(local: LocalTime, time: string) {
   return local.minutes >= start && local.minutes < start + SEND_WINDOW_MINUTES
 }
 
-// Dias seguidos com rotina, contando a partir de ontem
 function getStreakUntilYesterday(routineDates: Set<string>, todayKey: string) {
   let streak = 0
   let day = addDaysToDateKey(todayKey, -1)
@@ -195,6 +196,28 @@ async function getProcedureReminders(supabase: AdminClient, userId: string, loca
   }))
 }
 
+// Produto ainda pausado depois de 30 dias: lembra a pessoa que ele está
+// parado. A data da pausa entra na chave, então cada nova pausa avisa de novo
+async function getPausedReminders(supabase: AdminClient, userId: string, local: LocalTime) {
+  if (!isWithinWindow(local, PAUSED_CHECK_TIME)) return []
+
+  const { data: products, error } = await supabase
+    .from('products')
+    .select('id, name, paused_at')
+    .eq('user_id', userId)
+    .eq('status', 'paused')
+    .not('paused_at', 'is', null)
+    .lte('paused_at', addDaysToDateKey(local.dateKey, -PAUSED_REMINDER_DAYS))
+
+  if (error) throw error
+
+  return (products ?? []).map(product => ({
+    kind: 'product_paused' as ReminderKind,
+    refKey: `${product.id}:${product.paused_at!.slice(0, 10)}`,
+    name: product.name
+  }))
+}
+
 // Registra os lembretes e devolve só os que ainda não tinham sido enviados
 async function claimReminders(
   supabase: AdminClient,
@@ -300,6 +323,18 @@ async function processUser(
         ? `Amanhã você tem ${procedure.name}. Confira os cuidados antes da sessão.`
         : `Hoje é dia de ${procedure.name}. Não esqueça!`,
       url: '/collection/procedures'
+    })
+  }
+
+  const paused = await getPausedReminders(supabase, userId, local)
+  const claimedPaused = await claimReminders(supabase, userId, paused)
+
+  for (const product of paused) {
+    if (!claimedPaused.has(`${product.kind}:${product.refKey}`)) continue
+    sent += await deliver(supabase, userId, {
+      title: '⏸️ Produto pausado',
+      body: `${product.name} está pausado há ${PAUSED_REMINDER_DAYS} dias. Quer voltar a usar?`,
+      url: '/collection/products'
     })
   }
 

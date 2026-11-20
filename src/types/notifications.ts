@@ -38,3 +38,4 @@ export type ReminderKind =
   | 'expiry_7'
   | 'procedure_eve'
   | 'procedure_day'
+  | 'product_paused'

@@ -10,7 +10,6 @@ interface Props {
 // e fica invisível sobre o fundo claro
 const TEXT_HALO = { textShadow: '0 0 12px #f0f5ed, 0 0 4px #f0f5ed' }
 
-// Título padrão das páginas da barra inferior (Coleção, Favoritos, Rotina, Perfil)
 export function PageHeader({ title, subtitle, className = '' }: Props) {
   return (
     <header className={`relative z-10 ${className}`}>

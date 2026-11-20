@@ -28,6 +28,7 @@ export type Database = {
           review: string | null
           started_at: string | null
           user_id: string
+          would_rebuy: boolean | null
         }
         Insert: {
           brand?: string | null
@@ -42,6 +43,7 @@ export type Database = {
           review?: string | null
           started_at?: string | null
           user_id?: string
+          would_rebuy?: boolean | null
         }
         Update: {
           brand?: string | null
@@ -56,6 +58,7 @@ export type Database = {
           review?: string | null
           started_at?: string | null
           user_id?: string
+          would_rebuy?: boolean | null
         }
         Relationships: []
       }
@@ -169,6 +172,7 @@ export type Database = {
           is_favorite: boolean
           name: string
           opened_at: string | null
+          paused_at: string | null
           price: number | null
           quantity: number
           review: string | null
@@ -186,6 +190,7 @@ export type Database = {
           is_favorite?: boolean
           name: string
           opened_at?: string | null
+          paused_at?: string | null
           price?: number | null
           quantity?: number
           review?: string | null
@@ -203,6 +208,7 @@ export type Database = {
           is_favorite?: boolean
           name?: string
           opened_at?: string | null
+          paused_at?: string | null
           price?: number | null
           quantity?: number
           review?: string | null

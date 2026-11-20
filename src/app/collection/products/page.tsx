@@ -10,7 +10,8 @@ import { EMPTY_STATE_GLASS } from '@/components/profile/glass'
 import { ScrollTopButton } from '@/components/layout/ScrollTopButton'
 
 import { EditProductModal } from '@/components/modals/EditProductModal'
-import { DeleteConfirmModal } from '@/components/modals/DeleteConfirmModal'
+import { FinishProductModal } from '@/components/modals/FinishProductModal'
+import { DeleteProductModal } from '@/components/modals/DeleteProductModal'
 import { ProductCard } from '@/components/collection/ProductCard'
 
 import { useProducts } from '@/hooks/useProducts'
@@ -22,7 +23,7 @@ interface ProductsGridProps {
   isLoading: boolean
   isFiltered: boolean
   setEditingProduct: (product: Product | null) => void
-  setDeletingProduct: (product: Product | null) => void
+  setFinishingProduct: (product: Product | null) => void
   toggleFavorite: (product: Product) => Promise<void>
 }
 
@@ -31,7 +32,7 @@ function ProductsGrid({
   isLoading,
   isFiltered,
   setEditingProduct,
-  setDeletingProduct,
+  setFinishingProduct,
   toggleFavorite
 }: ProductsGridProps) {
   const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll({
@@ -100,7 +101,7 @@ function ProductsGrid({
             product={product}
             onToggleFavorite={toggleFavorite}
             onEdit={setEditingProduct}
-            onDelete={setDeletingProduct}
+            onFinish={setFinishingProduct}
           />
         ))}
 
@@ -139,12 +140,18 @@ function ProductsContent() {
     isLoading,
     editingProduct,
     setEditingProduct,
-    deletingProduct,
-    setDeletingProduct,
+    finishingProduct,
+    setFinishingProduct,
+    removingProduct,
+    setRemovingProduct,
+    isProcessing,
     fetchProducts,
-    confirmDelete,
+    confirmFinish,
+    confirmRemove,
     toggleFavorite
   } = useProducts(query, selectedCategory)
+
+  const isFiltered = Boolean(query) || selectedCategory !== 'all'
 
   return (
     <div className="container mx-auto px-5 pb-20 mt-4">
@@ -153,14 +160,28 @@ function ProductsContent() {
           product={editingProduct}
           onClose={() => setEditingProduct(null)}
           onUpdate={fetchProducts}
+          onDeleteAction={product => {
+            setEditingProduct(null)
+            setRemovingProduct(product)
+          }}
         />
       )}
 
-      {deletingProduct && (
-        <DeleteConfirmModal
-          product={deletingProduct}
-          onClose={() => setDeletingProduct(null)}
-          onConfirm={confirmDelete}
+      {finishingProduct && (
+        <FinishProductModal
+          product={finishingProduct}
+          isSaving={isProcessing}
+          onCloseAction={() => setFinishingProduct(null)}
+          onConfirmAction={confirmFinish}
+        />
+      )}
+
+      {removingProduct && (
+        <DeleteProductModal
+          productName={removingProduct.name}
+          isDeleting={isProcessing}
+          onCloseAction={() => setRemovingProduct(null)}
+          onConfirmAction={confirmRemove}
         />
       )}
 
@@ -168,9 +189,9 @@ function ProductsContent() {
         key={`${query}-${selectedCategory}`}
         filteredProducts={filteredProducts}
         isLoading={isLoading}
-        isFiltered={Boolean(query) || selectedCategory !== 'all'}
+        isFiltered={isFiltered}
         setEditingProduct={setEditingProduct}
-        setDeletingProduct={setDeletingProduct}
+        setFinishingProduct={setFinishingProduct}
         toggleFavorite={toggleFavorite}
       />
 

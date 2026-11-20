@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils'
 
-// Botão principal da Home: degradê verde com brilho acetinado em cima
 export const HOME_CTA_CLASS = cn(
   'group relative isolate inline-flex items-center justify-center overflow-hidden rounded-2xl whitespace-nowrap cursor-pointer',
   'font-semibold tracking-wide text-white [text-shadow:0_1px_1px_rgba(31,61,45,0.25)]',

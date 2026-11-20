@@ -70,7 +70,6 @@ function getCardStyle(rgb: string, isSelected: boolean): CSSProperties {
 }
 
 const SIZES = {
-  // Modal do celular
   md: {
     card: 'h-[104px] rounded-[22px] gap-2.5',
     circle: 'w-11 h-11',

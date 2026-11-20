@@ -112,6 +112,7 @@ export default function NewProductPage() {
         status: formData.status,
         opened_at: formData.opened_at || null,
         expiry_date: formData.expiry_date || null,
+        paused_at: null,
         review: formData.review || null,
         image_url: image_url,
         is_favorite: false
