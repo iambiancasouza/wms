@@ -72,8 +72,7 @@ export default function FinishedProductsPage() {
                 Nenhum produto terminado ainda
               </h3>
               <p className="text-sm text-[#3a6b4d]/65 max-w-xs mt-1 mb-6">
-                Quando acabar um produto, toque em &quot;Terminei&quot; no card
-                dele. Ele aparece aqui com quanto tempo durou.
+                Por enquanto, todos seguem firmes na sua coleção.
               </p>
               <Link
                 href="/collection/products"

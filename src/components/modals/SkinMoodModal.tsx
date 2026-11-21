@@ -67,10 +67,10 @@ export function SkinMoodModal({
               id="skin-mood-title"
               className="text-xl font-bold text-[#3a6b4d] font-poppins"
             >
-              Como sua pele está hoje?
+              Como está sua pele hoje?
             </h2>
             <p className="text-[13px] text-gray-500">
-              Toque para escolher até {MAX_MOODS} estados
+              Escolha até {MAX_MOODS} opções
             </p>
           </div>
 

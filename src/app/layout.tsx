@@ -3,6 +3,7 @@ import { Inter, Poppins } from 'next/font/google'
 import './globals.css'
 import ClientLayout from '@/components/layout/ClientLayout'
 import { DESKTOP_SHELL_QUERY } from '@/lib/frame'
+import { SPLASH_SEEN_KEY } from '@/lib/splash'
 import { Analytics } from "@vercel/analytics/next"
 import {
   SITE_ALTERNATE_NAMES,
@@ -99,6 +100,13 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `if(window.self===window.top&&window.matchMedia('${DESKTOP_SHELL_QUERY}').matches)document.documentElement.dataset.desktopShell='1'`
+          }}
+        />
+        {/* Splash já vista nesta sessão: marca o <html> antes da primeira pintura,
+            para ela não piscar ao recarregar a página */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('${SPLASH_SEEN_KEY}'))document.documentElement.dataset.splashSeen='1'}catch(e){}`
           }}
         />
         <script

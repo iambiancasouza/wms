@@ -13,6 +13,7 @@ import {
   type PushPayload,
   type ReminderKind
 } from '@/types/notifications'
+import { ROUTINE_REGISTER_URL } from '@/lib/home'
 
 // Janela após o horário marcado em que o lembrete ainda vale; o cron roda a
 // cada 15 min, então a janela cobre atrasos sem mandar lembrete fora de hora
@@ -94,7 +95,7 @@ async function getRoutineReminders(
       payload: {
         title: '☀️ Bom dia!',
         body: 'Hora da sua rotina da manhã. Sua pele agradece.',
-        url: '/routines'
+        url: ROUTINE_REGISTER_URL
       }
     })
   }
@@ -106,7 +107,7 @@ async function getRoutineReminders(
       payload: {
         title: '🌙 Rotina da noite',
         body: 'Antes de dormir, que tal fazer sua rotina de skincare?',
-        url: '/routines'
+        url: ROUTINE_REGISTER_URL
       }
     })
   }
@@ -126,7 +127,7 @@ async function getRoutineReminders(
         payload: {
           title: '🔥 Sua sequência está em risco',
           body: `Você está há ${streak} dias seguidos cuidando da pele. Registre sua rotina hoje para não perder!`,
-          url: '/routines'
+          url: ROUTINE_REGISTER_URL
         }
       })
     }

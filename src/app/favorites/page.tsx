@@ -78,7 +78,7 @@ export default function FavoritesPage() {
               Nenhum favorito ainda
             </h3>
             <p className="text-sm text-[#3a6b4d]/65 max-w-xs mt-1 mb-6">
-              Toque no coração dos produtos da sua coleção para guardá-los aqui.
+              Ainda nenhum conquistou esse lugar. Qual vai ser o primeiro?
             </p>
             <Link
               href="/collection/products"

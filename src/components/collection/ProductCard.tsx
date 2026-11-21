@@ -4,7 +4,7 @@ import {
   Package,
   Heart,
   Calendar,
-  CheckCircle2,
+  Check,
   Edit2
 } from 'lucide-react'
 import { Product } from '@/types/db'
@@ -148,7 +148,7 @@ export function ProductCard({
                 title="Terminei"
                 className="w-8 h-8 rounded-full text-white/80 hover:text-green-400 hover:bg-white/10 flex items-center justify-center transition-all active:scale-90"
               >
-                <CheckCircle2 className="w-5 h-5" />
+                <Check className="w-6 h-6" strokeWidth={2.4} />
               </button>
             </div>
           </div>
