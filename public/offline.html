@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0f5ed">
+<title>Sem conexão · Where's My Skincare</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f0f5ed;
+    color: #2f5a40;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+  }
+  main { max-width: 320px; display: flex; flex-direction: column; align-items: center; }
+  img { width: 140px; height: auto; }
+  h1 { margin: 24px 0 0; font-size: 22px; color: #3a6b4d; }
+  p { margin: 8px 0 28px; font-size: 15px; line-height: 1.5; color: #4f6f5b; }
+  button {
+    height: 48px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(90deg, #5f8c73, #3a6b4d);
+    box-shadow: 0 10px 20px -8px rgba(47, 90, 64, 0.7);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <main>
+    <img src="/wms_logo.png" alt="Where's my skincare">
+    <h1>Você está sem internet</h1>
+    <p>Assim que a conexão voltar, é só tentar de novo.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+  </main>
+</body>
+</html>

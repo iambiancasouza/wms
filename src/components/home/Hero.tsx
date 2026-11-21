@@ -23,7 +23,7 @@ export function Hero() {
           <div className="flex flex-col items-center space-y-4 text-center w-full">
             <div className="space-y-2">
               <h2 className="text-base md:text-lg font-medium text-gray-600">
-                bem vindo ao
+                Bem-vindo ao
               </h2>
               <h1 className="text-4xl md:text-5xl font-normal font-poppins leading-tight">
                 <span className="bg-gradient-to-r from-[#8ec5a0] via-[#5a9e74] to-[#3a6b4d] text-transparent bg-clip-text">
@@ -35,7 +35,7 @@ export function Hero() {
             </div>
             <div className="w-fit max-w-full flex flex-col gap-4">
               <p className="text-base md:text-lg text-gray-500 max-w-lg leading-relaxed">
-                O seu auto cuidado em um só lugar
+                O seu autocuidado em um só lugar
               </p>
 
               <div className="pt-2 w-full flex justify-center">

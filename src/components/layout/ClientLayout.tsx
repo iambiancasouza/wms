@@ -12,6 +12,7 @@ import OnboardingModal from '@/components/modals/OnboardingModal'
 import InstallAppModal from '@/components/modals/InstallAppModal'
 import { DesktopShell } from '@/components/layout/DesktopShell'
 import { RotateDeviceNotice } from '@/components/layout/RotateDeviceNotice'
+import { SplashScreen } from '@/components/layout/SplashScreen'
 import { useDesktopShell } from '@/hooks/useDesktopShell'
 import { FRAME_ROUTE_MESSAGE, isInsideAppFrame } from '@/lib/frame'
 
@@ -53,6 +54,17 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
     )
   }, [pathname])
 
+  // Registra o service worker para todos (não só quem ativa as notificações):
+  // é ele que guarda os arquivos do app e mostra a tela offline. Em
+  // desenvolvimento fica de fora para não guardar código que ainda muda
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return
+    if (!('serviceWorker' in navigator)) return
+    navigator.serviceWorker.register('/sw.js').catch(error => {
+      console.error('Erro ao registrar o service worker:', error)
+    })
+  }, [])
+
   useEffect(() => {
     if (
       !isLoading &&
@@ -88,6 +100,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
       />
       <BottomNavbar />
       <RotateDeviceNotice />
+      <SplashScreen />
     </div>
   )
 }

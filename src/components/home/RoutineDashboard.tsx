@@ -15,6 +15,7 @@ import {
 import { ptBR } from 'date-fns/locale'
 import { Routine } from '@/types/db'
 import { formatDateKey } from '@/lib/date'
+import { ROUTINE_SECTION_ID } from '@/lib/home'
 
 interface RoutineDashboardProps {
   today: Date
@@ -50,7 +51,10 @@ export function RoutineDashboard({
   const getDateKey = (date: Date): string => formatDateKey(date)
 
   return (
-    <section className="relative w-full py-6 z-30">
+    <section
+      id={ROUTINE_SECTION_ID}
+      className="relative w-full py-6 z-30 scroll-mt-28"
+    >
       <div className="container mx-auto px-6 relative z-10">
         <h3 className="text-lg md:text-xl font-black text-[#3a6b4d]/75 uppercase tracking-[0.1em] mb-5 text-center">
           Registrar rotina
