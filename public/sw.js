@@ -1,12 +1,12 @@
 // Troque a versão quando mudar a estratégia de cache: o activate apaga os antigos
-const VERSION = 'v1'
+const VERSION = 'v2'
 const STATIC_CACHE = `wms-static-${VERSION}`
 const IMAGE_CACHE = `wms-images-${VERSION}`
 const OFFLINE_URL = '/offline.html'
 const IMAGE_CACHE_LIMIT = 80
 
 // Arquivos fixos guardados já na instalação (a tela offline e o que ela usa)
-const PRECACHE = [OFFLINE_URL, '/wms_logo.png', '/icons/icon-192x192.png']
+const PRECACHE = [OFFLINE_URL, '/wms_logo_offline.png', '/icons/icon-192x192.png']
 
 // Em desenvolvimento o código muda sem trocar de nome: nada de cache
 const isLocalhost = ['localhost', '127.0.0.1'].includes(self.location.hostname)
