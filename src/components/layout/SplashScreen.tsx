@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { SPLASH_SEEN_KEY } from '@/lib/splash'
 
 // Tempo total da animação (entrada, pausa e saída) definido em globals.css
-const SPLASH_DURATION_MS = 4000
+const SPLASH_DURATION_MS = 4500
 
 // Aparece uma vez por sessão, ao abrir o app. O script no <head> marca o <html>
 // quando ela já foi vista, e o CSS a esconde antes da primeira pintura

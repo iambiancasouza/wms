@@ -133,12 +133,13 @@ export default function InstallAppModal({
                     id="install-app-title"
                     className="text-xl font-bold text-[#3a6b4d] font-poppins"
                   >
-                    Leve o WMS com você
+                    Baixe o app grátis
                   </h2>
 
                   <p className="text-sm text-[#5f8c73] font-medium px-2">
-                    Instale o app na sua tela inicial e acesse sua rotina de
-                    skincare com um toque.
+                    {manualInstall
+                      ? 'Siga os passos abaixo para ter o WMS na sua tela inicial.'
+                      : 'Baixe agora e tenha o seu autocuidado a um toque de distância.'}
                   </p>
                 </div>
 
@@ -187,7 +188,7 @@ export default function InstallAppModal({
                       className={cn(buttonVariants({ variant: 'primary' }), 'flex-1 h-14 gap-2 text-base')}
                     >
                       <Download className="w-5 h-5" />
-                      Instalar
+                      Baixar
                     </button>
                   </div>
                 )}
