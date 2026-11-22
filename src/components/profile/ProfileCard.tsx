@@ -101,7 +101,7 @@ export function ProfileCard({
         </h2>
         <p className="text-[13px] text-[#4f7a60]">
           {age !== null ? `${age} anos · ` : ''}
-          {sinceLabel ? `SkinLover desde ${sinceLabel}` : 'SkinLover'}
+          {sinceLabel ? `Skinlover desde ${sinceLabel}` : 'Skinlover'}
         </p>
       </div>
 
