@@ -12,13 +12,19 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { RoutineHistoryModal } from '@/components/modals/RoutineHistoryModal'
 import { JournalingModal } from '@/components/modals/JournalingModal'
 import { Product, Routine } from '@/types/db'
-import { normalizeDateKey } from '@/lib/date'
+import { formatDateKey } from '@/lib/date'
+import {
+  RoutinePeriod,
+  buildRoutinesByDate,
+  findRoutine,
+  parseRoutineProducts
+} from '@/lib/routine'
 import { useTodayLocal } from '@/hooks/useTodayLocal'
 
 type ViewMode = 'timeline' | 'calendar'
 
 interface JournalingConfig {
-  period: 'diurna' | 'noturna'
+  period: RoutinePeriod
   targetDate: Date
   initialProducts?: Product[]
   routineId?: string
@@ -32,31 +38,44 @@ function RoutinesContent() {
   const [selectedHistoryDate, setSelectedHistoryDate] = useState<Date | null>(null)
   const [journalingConfig, setJournalingConfig] = useState<JournalingConfig | null>(null)
 
-  const completedDates = useMemo(() => {
-    if (!routines) return []
-    return routines
-      .filter(r => r.routine_date)
-      .map(r => normalizeDateKey(r.routine_date as string))
-  }, [routines])
+  const routinesByDate = useMemo(() => buildRoutinesByDate(routines || []), [routines])
 
   if (loading || !today) {
     return <RoutinesPageSkeleton />
   }
 
-  const handleRepeatRoutine = (routine: Routine) => {
-    const productsToRepeat = Array.isArray(routine.products)
-      ? (routine.products as unknown as Product[])
-      : typeof routine.products === 'string'
-        ? JSON.parse(routine.products)
-        : []
+  const openJournaling = (
+    period: RoutinePeriod,
+    targetDate: Date,
+    overrides?: { products?: Product[]; notes?: string }
+  ) => {
+    const existing = findRoutine(routines || [], formatDateKey(targetDate), period)
 
     setSelectedHistoryDate(null)
     setJournalingConfig({
-      period: routine.period as 'diurna' | 'noturna',
-      targetDate: new Date(),
-      initialProducts: productsToRepeat,
-      initialNotes: (routine.notes as string | null) || ''
+      period,
+      targetDate,
+      // Se já existe rotina nesse dia/período, edita a existente em vez de criar outra
+      routineId: existing?.id,
+      initialProducts: overrides?.products ?? parseRoutineProducts(existing?.products),
+      initialNotes: existing?.notes || overrides?.notes || ''
     })
+  }
+
+  const handleRepeatRoutine = (routine: Routine) => {
+    openJournaling(routine.period as RoutinePeriod, today, {
+      products: parseRoutineProducts(routine.products),
+      notes: (routine.notes as string | null) || ''
+    })
+  }
+
+  const handleEditFromHistory = (
+    period: RoutinePeriod,
+    _products: Product[],
+    _routineId?: string,
+    editDate?: Date
+  ) => {
+    openJournaling(period, editDate || selectedHistoryDate || today)
   }
 
   return (
@@ -82,7 +101,7 @@ function RoutinesContent() {
               key={todayKey}
               today={today}
               todayKey={todayKey}
-              completedDates={completedDates}
+              routinesByDate={routinesByDate}
               onOpenDayDetailsAction={date => setSelectedHistoryDate(date)}
             />
           )}
@@ -92,9 +111,10 @@ function RoutinesContent() {
       {selectedHistoryDate && (
         <RoutineHistoryModal
           date={selectedHistoryDate}
+          routines={routines}
           allProducts={allProducts || products || []}
           onCloseAction={() => setSelectedHistoryDate(null)}
-          readOnly={true}
+          onEditAction={handleEditFromHistory}
         />
       )}
 
@@ -108,9 +128,7 @@ function RoutinesContent() {
           products={products || allProducts || []}
           onCloseAction={() => setJournalingConfig(null)}
           onSavedAction={() => refresh({ force: true })}
-          onNavigateDateAction={date =>
-            setJournalingConfig(prev => (prev ? { ...prev, targetDate: date } : null))
-          }
+          onNavigateDateAction={date => openJournaling(journalingConfig.period, date)}
         />
       )}
     </>

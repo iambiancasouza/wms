@@ -135,6 +135,7 @@ function HomeContent() {
       {selectedHistoryDate && (
         <RoutineHistoryModal
           date={selectedHistoryDate}
+          routines={routines}
           onCloseAction={() => setSelectedHistoryDate(null)}
           onEditAction={handleEditRoutineAction}
           allProducts={allProducts}

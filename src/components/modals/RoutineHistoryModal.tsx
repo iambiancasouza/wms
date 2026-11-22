@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import { X, Sun, Moon, Loader2, Pencil, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, addDays, subDays } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useRoutineHistory } from '@/hooks/useRoutineHistory'
+import { useTodayLocal } from '@/hooks/useTodayLocal'
 import { Product, Routine } from '@/types/db'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
+import { formatDateKey, normalizeDateKey } from '@/lib/date'
+import { parseRoutineProducts } from '@/lib/routine'
 
 interface RoutineHistoryModalProps {
   date: Date
@@ -15,6 +18,8 @@ interface RoutineHistoryModalProps {
   onEditAction?: (period: 'diurna' | 'noturna', products: Product[], routineId?: string, editDate?: Date, notes?: string | null) => void
   allProducts: Product[]
   readOnly?: boolean
+  /** Rotinas já carregadas. Quando informado, o modal não consulta o Supabase. */
+  routines?: Routine[]
 }
 
 export function RoutineHistoryModal({
@@ -23,16 +28,32 @@ export function RoutineHistoryModal({
   onEditAction,
   allProducts,
   readOnly = false,
+  routines: loadedRoutines,
 }: RoutineHistoryModalProps) {
   const [currentDate, setCurrentDate] = useState(date)
+  const { todayKey } = useTodayLocal()
+  const currentDateKey = formatDateKey(currentDate)
+  const canGoForward = !todayKey || currentDateKey < todayKey
 
-  const { routines, loading } = useRoutineHistory(currentDate)
+  const { routines: fetchedRoutines, loading } = useRoutineHistory(currentDate, {
+    enabled: !loadedRoutines
+  })
+
+  const routines = useMemo(
+    () =>
+      loadedRoutines
+        ? loadedRoutines.filter(
+            r => r.routine_date && normalizeDateKey(r.routine_date) === currentDateKey
+          )
+        : fetchedRoutines,
+    [loadedRoutines, fetchedRoutines, currentDateKey]
+  )
 
   const morningRoutine = routines.find((r: Routine) => r.period === 'diurna')
   const eveningRoutine = routines.find((r: Routine) => r.period === 'noturna')
 
-  const morningProducts = (morningRoutine?.products as unknown as Product[]) || []
-  const eveningProducts = (eveningRoutine?.products as unknown as Product[]) || []
+  const morningProducts = parseRoutineProducts(morningRoutine?.products)
+  const eveningProducts = parseRoutineProducts(eveningRoutine?.products)
   const morningNotes = morningRoutine?.notes || ''
   const eveningNotes = eveningRoutine?.notes || ''
 
@@ -60,9 +81,11 @@ export function RoutineHistoryModal({
                 <p className="text-[#5f8c73] text-[10px] font-bold uppercase tracking-[0.1em] flex items-center">
                   {format(currentDate, "dd 'de' MMMM, yyyy", { locale: ptBR })}
                 </p>
-                <button 
-                  onClick={() => setCurrentDate(addDays(currentDate, 1))}
-                  className="p-1 rounded-full hover:bg-white/60 text-[#5f8c73] transition-colors"
+                <button
+                  onClick={() => canGoForward && setCurrentDate(addDays(currentDate, 1))}
+                  disabled={!canGoForward}
+                  aria-label="Próximo dia"
+                  className="p-1 rounded-full hover:bg-white/60 text-[#5f8c73] transition-colors disabled:opacity-30 disabled:pointer-events-none"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
