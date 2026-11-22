@@ -52,7 +52,7 @@ export function MobileHeader() {
   } = useSkinMood()
 
   const displayName =
-    isLoggedIn && userName ? userName.split(' ')[0] : 'Skin lover'
+    isLoggedIn && userName ? userName.split(' ')[0] : 'Skinlover'
 
   return (
     <>
