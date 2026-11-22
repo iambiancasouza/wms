@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { Routine } from '@/types/db'
 import { useGroupedRoutines } from '@/hooks/useGroupedRoutines'
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll'
+import { useTodayLocal } from '@/hooks/useTodayLocal'
 import { RoutineCard } from './RoutineCard'
 
 interface RoutineTimelineProps {
@@ -17,6 +18,7 @@ export function RoutineTimeline({
   onRepeatAction
 }: RoutineTimelineProps) {
   const groupedRoutines = useGroupedRoutines(routines)
+  const { todayKey } = useTodayLocal()
   const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll({
     itemCount: groupedRoutines.length,
     pageSize: 3,
@@ -61,6 +63,7 @@ export function RoutineTimeline({
                   key={routine.id}
                   routine={routine}
                   onRepeatAction={onRepeatAction}
+                  canRepeat={group.originalDate !== todayKey}
                 />
               ))}
             </div>
