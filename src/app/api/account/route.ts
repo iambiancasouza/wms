@@ -18,20 +18,28 @@ const USER_TABLES = [
 // Pastas de arquivos do usuário no Storage: <bucket>/<user_id>/...
 const USER_BUCKETS = ['avatars', 'products'] as const
 
+const FILES_PAGE_SIZE = 1000
+
+// Apaga em lotes até a pasta esvaziar: a listagem devolve no máximo um lote
+// por vez, e o que é apagado sai das próximas listagens
 async function removeUserFiles(supabase: AdminClient, userId: string) {
   for (const bucket of USER_BUCKETS) {
-    const { data: files, error } = await supabase.storage
-      .from(bucket)
-      .list(userId, { limit: 1000 })
+    while (true) {
+      const { data: files, error } = await supabase.storage
+        .from(bucket)
+        .list(userId, { limit: FILES_PAGE_SIZE })
 
-    if (error) throw error
-    if (!files?.length) continue
+      if (error) throw error
+      if (!files?.length) break
 
-    const { error: removeError } = await supabase.storage
-      .from(bucket)
-      .remove(files.map(file => `${userId}/${file.name}`))
+      const { data: removed, error: removeError } = await supabase.storage
+        .from(bucket)
+        .remove(files.map(file => `${userId}/${file.name}`))
 
-    if (removeError) throw removeError
+      if (removeError) throw removeError
+      // Nada apagado (ex.: só subpastas): evita repetir a mesma listagem
+      if (!removed?.length || files.length < FILES_PAGE_SIZE) break
+    }
   }
 }
 

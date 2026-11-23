@@ -38,7 +38,7 @@ export function ProductCard({
   const brand = product.brand ?? ''
   const imageUrl = product.image_url ?? ''
 
-  const showStockBadge = quantity > 1 && product.status !== 'finished'
+  const showStockBadge = quantity > 1
 
   const reduceMotion = useReducedMotion()
   const [likeBurst, setLikeBurst] = useState<number | null>(null)
@@ -128,18 +128,14 @@ export function ProductCard({
                 ? 'bg-[#3a6b4d] text-white'
                 : product.status === 'paused'
                   ? 'bg-[#b8770f] text-white'
-                  : product.status === 'finished'
-                    ? 'bg-red-500 text-white'
-                    : 'bg-gray-500 text-white'
+                  : 'bg-gray-500 text-white'
             }`}
           >
             {product.status === 'open'
               ? 'Em Uso'
               : product.status === 'paused'
                 ? 'Pausado'
-                : product.status === 'finished'
-                  ? 'Acabou'
-                  : 'Fechado'}
+                : 'Fechado'}
           </span>
 
           {showStockBadge && (

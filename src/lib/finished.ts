@@ -5,13 +5,13 @@ import type { FinishedProduct } from '@/types/db'
 
 export const FINISHED_PATH = '/profile/finished'
 
-export interface FinishedGroup {
+interface FinishedGroup {
   key: string
   label: string
   items: FinishedProduct[]
 }
 
-export interface FinishedSummary {
+interface FinishedSummary {
   year: number
   total: number
   averageDays: number | null

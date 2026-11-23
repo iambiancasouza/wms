@@ -11,9 +11,7 @@ interface HomeDataContextData {
   routines: Routine[]
   completedDates: string[]
   allProducts: Product[]
-  products: Product[]
   loading: boolean
-  error: Error | null
   refresh: (options?: { force?: boolean }) => Promise<void>
 }
 
@@ -28,7 +26,6 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
   const [completedDates, setCompletedDates] = useState<string[]>([])
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
     isMounted.current = true
@@ -65,8 +62,6 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      setError(null)
-
       if (!hasFetchedOnce.current && !forceRefresh) {
         setLoading(true)
       }
@@ -112,9 +107,8 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
 
       hasFetchedOnce.current = true
 
-    } catch (err) {
-      if (!isMounted.current) return
-      setError(err instanceof Error ? err : new Error('Erro desconhecido'))
+    } catch (error) {
+      console.error('Erro ao carregar dados da home:', error)
     } finally {
       if (isMounted.current) {
         setLoading(false)
@@ -138,15 +132,9 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
   }, [user, authLoading, fetchData])
 
   return (
-    <HomeDataContext.Provider value={{ 
-      routines, 
-      completedDates, 
-      allProducts, 
-      products: allProducts, 
-      loading, 
-      error, 
-      refresh: fetchData 
-    }}>
+    <HomeDataContext.Provider
+      value={{ routines, completedDates, allProducts, loading, refresh: fetchData }}
+    >
       {children}
     </HomeDataContext.Provider>
   )

@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
-import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,8 +14,8 @@ import {
 } from 'lucide-react'
 import { showToast } from '@/providers/ToasterProvider'
 import { Product } from '@/types/db'
-import { clearHomeDataCache } from '@/lib/home-data-cache'
-import { normalizeCategoryKey } from '@/lib/category'
+import { updateProduct } from '@/services/product.service'
+import { normalizeCategoryKey, PRODUCT_CATEGORIES } from '@/lib/category'
 import { formatPriceInput, parsePrice, maskPrice } from '@/lib/price'
 import { formatDateKey } from '@/lib/date'
 import { GLASS_CHIP } from '@/components/profile/glass'
@@ -26,24 +25,6 @@ const STATUS_OPTIONS = [
   { value: 'open', label: 'Em Uso' },
   { value: 'paused', label: 'Pausar' }
 ] as const
-
-export const Category = [
-  {id: "all", label: "Todos"},
-  { id: "limpeza", label: "Limpeza" },
-  { id: "tonico", label: "Tônico/Essence" },
-  { id: "antioxidante", label: "Antioxidante" },
-  { id: "tratamento", label: "Tratamento/Slow-aging" },
-  { id: "tretinoina", label: "Tretinoína" },
-  { id: "acido_azelaico", label: "Ácido azeláico" },
-  { id: "hidratacao", label: "Hidratante" },
-  { id: "barreira", label: "Barreira/Reparador" },
-  { id: "olhos", label: "Área dos olhos" },
-  { id: "labios", label: "Labial" },
-  { id: "protecao", label: "Protetor" },
-  { id: "mascara", label: "Máscara" },
-  { id: "corporal", label: "Corporal" },
-  { id: "beauty_tech", label: "Beauty tech device" },
-]
 
 export function EditProductModal({
   product,
@@ -56,7 +37,6 @@ export function EditProductModal({
   onUpdate: () => void
   onDeleteAction: (product: Product) => void
 }) {
-  const supabase = createClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [isLoading, setIsLoading] = useState(false)
@@ -121,38 +101,16 @@ export function EditProductModal({
     e.preventDefault()
     setIsLoading(true)
     try {
-      let image_url = product.image_url
-
-      if (imageFile) {
-        const {
-          data: { user }
-        } = await supabase.auth.getUser()
-        if (user) {
-          const fileExt = imageFile.name.split('.').pop()
-          const fileName = `${user.id}/${Date.now()}.${fileExt}`
-          const { error: uploadError } = await supabase.storage
-            .from('products')
-            .upload(fileName, imageFile)
-          if (uploadError) throw uploadError
-          const {
-            data: { publicUrl }
-          } = supabase.storage.from('products').getPublicUrl(fileName)
-          image_url = publicUrl
-        }
-      }
-
-      const priceValue = parsePrice(formData.price)
-
-      const { error } = await supabase
-        .from('products')
-        .update({
+      await updateProduct(
+        product,
+        {
           name: formData.name,
           brand: formData.brand,
           category: formData.category,
           usage_frequency: formData.usage,
           status: formData.status,
           quantity: Number(formData.quantity),
-          price: priceValue,
+          price: parsePrice(formData.price),
           opened_at:
             formData.status === 'closed' ? null : formData.opened_at || null,
           expiry_date: formData.expiry_date || null,
@@ -160,14 +118,12 @@ export function EditProductModal({
             formData.status === 'paused'
               ? formData.paused_at || formatDateKey(new Date())
               : null,
-          review: formData.review,
-          image_url: image_url
-        })
-        .eq('id', product.id)
+          review: formData.review
+        },
+        imageFile
+      )
 
-      if (error) throw error
       showToast.success('Produto atualizado!')
-      clearHomeDataCache(product.user_id)
       onUpdate()
       onClose()
     } catch (error) {
@@ -263,7 +219,7 @@ export function EditProductModal({
                     setFormData({ ...formData, category: e.target.value })
                   }
                 >
-                  {Category.filter(c => c.id !== 'all').map(cat => (
+                  {PRODUCT_CATEGORIES.map(cat => (
                     <option key={cat.id} value={cat.id}>
                       {cat.label}
                     </option>

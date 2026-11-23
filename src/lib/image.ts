@@ -1,0 +1,53 @@
+// Compressão de fotos no próprio aparelho, antes do envio. A foto da câmera
+// (3–5 MB, ~4000 px) vira um JPEG de algumas centenas de KB, sem diferença
+// visível no app: o maior lugar onde uma foto aparece tem ~350 px de largura,
+// e 1600 px cobre até a tela cheia de um celular de alta densidade.
+const MAX_DIMENSION = 1600
+const JPEG_QUALITY = 0.85
+const OUTPUT_TYPE = 'image/jpeg'
+
+function canvasToBlob(canvas: HTMLCanvasElement) {
+  return new Promise<Blob | null>(resolve =>
+    canvas.toBlob(resolve, OUTPUT_TYPE, JPEG_QUALITY)
+  )
+}
+
+// Devolve a foto comprimida em JPEG ou, se não der para comprimir (formato
+// que o navegador não lê, ou resultado maior que o original), o próprio arquivo
+export async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith('image/')) return file
+
+  try {
+    // 'from-image' aplica a rotação gravada pela câmera (EXIF), para a foto
+    // não ficar deitada
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
+    const width = Math.round(bitmap.width * scale)
+    const height = Math.round(bitmap.height * scale)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+
+    const context = canvas.getContext('2d')
+    if (!context) {
+      bitmap.close()
+      return file
+    }
+
+    // JPEG não tem transparência: sem fundo, um PNG transparente ficaria preto
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, width, height)
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+
+    const blob = await canvasToBlob(canvas)
+    if (!blob || blob.size >= file.size) return file
+
+    const name = file.name.replace(/\.[^.]+$/, '') || 'foto'
+    return new File([blob], `${name}.jpg`, { type: OUTPUT_TYPE })
+  } catch (error) {
+    console.error('Não foi possível comprimir a foto:', error)
+    return file
+  }
+}

@@ -18,7 +18,6 @@ export async function getActiveProducts(userId: string) {
   const { data, error } = await supabase
     .from('products')
     .select('id, name, brand, category, image_url, status')
-    .neq('status', 'finished')
     .eq('user_id', userId)
 
   if (error) throw error

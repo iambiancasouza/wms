@@ -141,8 +141,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
     supabase
       .from('products')
       .select('status, expiry_date')
-      .eq('user_id', userId)
-      .neq('status', 'finished'),
+      .eq('user_id', userId),
     supabase
       .from('procedures')
       .select('date, next_session')

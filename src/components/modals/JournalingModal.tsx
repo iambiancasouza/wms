@@ -18,25 +18,12 @@ import { ptBR } from 'date-fns/locale'
 import { useSaveRoutine } from '@/hooks/useSaveRoutine'
 import { Product } from '@/types/db'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
-import { normalizeCategoryKey } from '@/lib/category'
+import {
+  DEFAULT_PRODUCT_CATEGORY,
+  normalizeCategoryKey,
+  PRODUCT_CATEGORIES
+} from '@/lib/category'
 import { RoutineProductGrid } from '@/components/routines/RoutineProductGrid'
-
-const Categories = [
-  { id: 'limpeza', label: 'Limpeza' },
-  { id: 'tonico', label: 'Tônico/Essence' },
-  { id: 'antioxidante', label: 'Antioxidante' },
-  { id: 'tratamento', label: 'Tratamento/Slow-aging' },
-  { id: 'tretinoina', label: 'Tretinoína' },
-  { id: 'acido_azelaico', label: 'Ácido azeláico' },
-  { id: 'hidratacao', label: 'Hidratante' },
-  { id: 'barreira', label: 'Barreira/Reparador' },
-  { id: 'olhos', label: 'Área dos olhos' },
-  { id: 'labios', label: 'Labial' },
-  { id: 'protecao', label: 'Protetor' },
-  { id: 'mascara', label: 'Máscara' },
-  { id: 'corporal', label: 'Corporal' },
-  { id: 'beauty_tech', label: 'Beauty tech device' }
-]
 
 const formatDayOfWeek = (date: Date) => {
   const day = format(date, 'EEEE', { locale: ptBR })
@@ -50,7 +37,6 @@ interface JournalingModalProps {
   products: Product[]
   initialSelectedProducts?: Product[]
   initialNotes?: string
-  date?: Date
   targetDate?: Date
   routineId?: string
   onNavigateDateAction: (date: Date) => void
@@ -65,7 +51,7 @@ interface JournalingModalContentProps extends JournalingModalProps {
 
 export function JournalingModal(props: JournalingModalProps) {
   const [direction, setDirection] = useState<'left' | 'right'>('right')
-  const activeDate = props.targetDate || props.date || new Date()
+  const activeDate = props.targetDate || new Date()
 
   const handlePrev = () => {
     setDirection('left')
@@ -114,7 +100,7 @@ function JournalingModalContent({
   ...props
 }: JournalingModalContentProps) {
   const { saveRoutine, isSaving } = useSaveRoutine()
-  const [selectedCategory, setSelectedCategory] = useState<string>('limpeza')
+  const [selectedCategory, setSelectedCategory] = useState<string>(DEFAULT_PRODUCT_CATEGORY)
   const [notes, setNotes] = useState<string>(props.initialNotes || '')
 
   const [routineItems, setRoutineItems] = useState<Product[]>(
@@ -228,7 +214,7 @@ function JournalingModalContent({
 
       <div className="w-full">
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-          {Categories.map(cat => {
+          {PRODUCT_CATEGORIES.map(cat => {
             const isSelected = selectedCategory === cat.id
             return (
               <button

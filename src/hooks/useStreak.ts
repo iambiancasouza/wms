@@ -38,7 +38,6 @@ export function useStreak(routines: Routine[]) {
       return { streak: 0, nextGoal: 7, progressPercent: 0, hasRoutineToday: false }
     }
 
-    // Começa a checar a partir de ontem se não fez hoje
     if (dateTimes[0] === yesterday) {
       checkTime = yesterday
     }
