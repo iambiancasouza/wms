@@ -1,3 +1,18 @@
+// Host do projeto Supabase, lido da mesma variável usada pelo app: trocar de
+// projeto não exige editar este arquivo
+function getSupabaseHostname() {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').hostname
+  } catch {
+    console.warn(
+      'NEXT_PUBLIC_SUPABASE_URL ausente ou inválida: fotos do Storage não serão otimizadas'
+    )
+    return null
+  }
+}
+
+const supabaseHostname = getSupabaseHostname()
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
@@ -40,14 +55,17 @@ const nextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'uxhmovsdbzxwjalmrieb.supabase.co', // O link exato que deu erro no seu terminal
-        port: '',
-        pathname: '/storage/v1/object/public/**', // Permite ler a pasta de fotos do banco
-      },
-    ],
+    // Só as fotos públicas do Storage do projeto (avatars e products)
+    remotePatterns: supabaseHostname
+      ? [
+          {
+            protocol: 'https',
+            hostname: supabaseHostname,
+            port: '',
+            pathname: '/storage/v1/object/public/**',
+          },
+        ]
+      : [],
   },
 };
 
