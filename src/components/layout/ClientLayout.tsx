@@ -22,6 +22,8 @@ const PAGES_WITH_OWN_LEAVES = [
   '/profile/finished',
   '/auth/login',
   '/auth/sign-up',
+  '/auth/forgot-password',
+  '/auth/reset-password',
   '/collection/newProduct',
   '/collection/newProcedure'
 ]

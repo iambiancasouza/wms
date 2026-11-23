@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { RESET_PASSWORD_PATH } from '@/lib/auth'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -33,6 +34,12 @@ export async function GET(request: Request) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`)
     }
+  }
+
+  // Link de recuperação expirado ou já usado: a tela de nova senha explica e
+  // oferece pedir outro
+  if (next === RESET_PASSWORD_PATH) {
+    return NextResponse.redirect(`${origin}${RESET_PASSWORD_PATH}`)
   }
 
   return NextResponse.redirect(`${origin}/auth/login?error=auth-code-error`)
