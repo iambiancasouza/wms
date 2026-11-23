@@ -1,193 +1,291 @@
 # Where's My Skincare (WMS)
 
-Aplicação web para organizar a rotina de skincare em um só lugar. Com ela, cada pessoa pode cadastrar e acompanhar seus produtos, montar rotinas diurnas e noturnas, salvar procedimentos, favoritar itens e registrar como a pele está a cada dia.
+Aplicativo web (PWA) para organizar o autocuidado com a pele em um só lugar: a coleção de produtos, as rotinas da manhã e da noite, os procedimentos estéticos, os favoritos, o histórico de produtos terminados e o registro diário de como a pele está.
+
+Foi pensado para o celular. Pode ser instalado na tela inicial, envia lembretes por notificação push e mostra uma tela própria quando está sem internet. Em telas grandes, o app aparece numa moldura com largura de celular, ao lado de um QR code para abrir no telefone.
+
+- Produção: [wheresmyskincare.app](https://www.wheresmyskincare.app)
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Como rodar localmente](#como-rodar-localmente)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Comandos](#comandos)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Rotas](#rotas)
+- [Banco de dados](#banco-de-dados)
+- [Deploy](#deploy)
+- [Convenções](#convenções)
+- [Limitações conhecidas](#limitações-conhecidas)
 
 ## Funcionalidades
 
-- Cadastro, login e manutenção de sessão de usuários.
-- Onboarding para personalizar a experiência inicial.
-- Catálogo pessoal de produtos de skincare, com categorias, quantidade, status, data de abertura e validade.
-- Cadastro e gerenciamento de rotinas diurnas e noturnas, incluindo observações e histórico por data.
-- Atualização automática do status de produtos usados pela primeira vez em uma rotina.
-- Favoritos e registro de produtos finalizados.
-- Cadastro de procedimentos.
-- Registro diário de até dois estados/humores da pele.
-- Notificações na interface e feedbacks de ações.
-- Interface responsiva, com navegação específica para dispositivos móveis.
-- Suporte a PWA, incluindo manifesto, ícones e service worker.
+### Conta e acesso
+
+- Cadastro e login com e-mail e senha, ou com conta Google.
+- **Recuperação de senha:** "Esqueceu a senha?" envia por e-mail um link para criar uma senha nova.
+- A sessão fica salva no aparelho e é renovada automaticamente.
+- As telas de Coleção, Rotina e Favoritos pedem login. Quem não está logado vê um painel convidando a entrar ou criar conta.
+- **Onboarding:** enquanto não for respondido, um questionário de 3 passos aparece 10 segundos depois de entrar no app. Ele pergunta a data de nascimento, o tipo de pele e as principais preocupações.
+- **Exclusão de conta:** apaga todos os dados, as fotos e o login. Para confirmar, a pessoa precisa digitar `EXCLUIR`.
+
+### Início (`/`)
+
+- Saudação com o primeiro nome, sino de notificações com contador de não lidas e o botão **"Como está sua pele hoje?"**.
+- **Estado da pele do dia:** é possível escolher até 2 de 6 estados (Radiante, Ressecada, Oleosa, Acneica, Sensível, Opaca). Existe um registro por dia; registrar de novo edita o do dia.
+- **Botão "Adicionar":** abre os atalhos para cadastrar um produto ou um procedimento. Os atalhos se fecham sozinhos depois de alguns segundos.
+- **Registrar rotina:** um calendário do mês destaca os dias que têm rotina; tocar num desses dias abre o que foi usado. Os botões **Diurna** e **Noturna** abrem o registro de hoje e viram **Editar** quando a rotina do dia já existe.
+
+### Registro de rotina
+
+- Tela cheia com os produtos da coleção separados por categoria. Tocar num produto o adiciona à rotina ou o remove.
+- A ordem dos produtos escolhidos pode ser alterada arrastando.
+- Campo de observações livre.
+- As setas navegam para o dia anterior ou o seguinte, para registrar ou corrigir dias passados.
+- Salvar uma rotina sem nenhum produto apaga a rotina daquele dia.
+- **Automações ao salvar:**
+  - um produto **Fechado** usado pela primeira vez passa para **Em uso**, com a data de abertura igual ao dia da rotina, e gera uma notificação no sininho;
+  - um produto **Pausado** pede confirmação antes de entrar na rotina e volta para **Em uso** quando ela é salva.
+
+### Coleção (`/collection`)
+
+- Busca por nome ou marca e abas **Produtos** e **Procedimentos**. Tocar na aba ativa abre o filtro: categoria, no caso de produtos, ou situação, no caso de procedimentos.
+- **Produtos:**
+  - grade em cartões com foto, status (Fechado, Em uso, Pausado), unidades em estoque e data de abertura;
+  - carrega mais produtos conforme a rolagem;
+  - favoritar mostra uma animação de coração sobre a foto.
+- **Cadastro de produto:** foto, nome, marca, categoria (14 opções), período de uso (manhã, noite ou ambos), quantidade, valor pago (com máscara de R$), estado inicial, data de abertura, validade e notas.
+- **Edição:** altera todos os campos, troca a foto e muda o status. Pausar marca a data da pausa. A edição também permite excluir um cadastro feito por engano.
+- **"Terminei":** pede uma nota de 1 a 5, se compraria de novo e uma avaliação. O produto vai para o histórico de terminados.
+  - Se havia mais de uma unidade, a próxima vira um frasco novo, fechado.
+  - Se era a última, o produto sai da coleção.
+- **Procedimentos:**
+  - lista agrupada por mês, com tipo (Botox, Limpeza de pele, Laser…), profissional, data, próxima sessão, valor e notas;
+  - cada procedimento aparece como **Agendado**, **Em andamento** (tem sessão futura) ou **Realizado**.
+
+### Histórico de rotinas (`/routines`)
+
+- **Sequência:** conta os dias seguidos com rotina e mostra a próxima meta (7, 14, 21, 30, 50, 100, 365 dias).
+- **Linha do tempo:** agrupada por dia ("Hoje", "Ontem", "Qua, 12 nov"), com o botão **Repetir hoje** para reaproveitar uma rotina antiga.
+- **Calendário:** marca separadamente manhã e noite. Tocar num dia abre os detalhes, de onde dá para editar.
+
+### Favoritos (`/favorites`)
+
+- Mosaico de produtos favoritos ordenado pelo número de vezes que cada um foi usado em rotinas. O mais usado ganha destaque.
+
+### Perfil (`/profile`)
+
+- Cartão com foto (tocar troca a imagem), idade, tipo de pele e data de entrada.
+- **Carrossel de números:**
+  - produtos (total, em uso, fechados, vencendo em 30 dias);
+  - terminados e média de dias que cada produto durou;
+  - procedimentos e a próxima data;
+  - rotinas da semana;
+  - sequência atual e recorde;
+  - estados da pele nos últimos 7 dias.
+- **Top produtos:** os 10 mais usados nas rotinas.
+- **Produtos terminados (`/profile/finished`):**
+  - resumo do ano (total, média de dias, quantos compraria de novo) e lista agrupada por mês;
+  - o botão **De novo** devolve um produto à coleção.
+- **Notificações:** ativa ou desativa o push no aparelho e escolhe os lembretes e horários.
+- Editar perfil, sair e links para a Política de privacidade e os Termos de uso.
+
+### Notificações
+
+- **Sininho:** mostra as últimas 50 notificações. Deslizar para a esquerda apaga uma; fechar o painel marca todas como lidas.
+- **Lembretes por push:** o servidor verifica a cada 15 minutos o que enviar, no fuso horário de cada pessoa. Cada lembrete também fica registrado no sininho.
+
+| Lembrete | Quando |
+| --- | --- |
+| Rotina da manhã / da noite | No horário escolhido (padrão 08:00 e 21:00), se a rotina daquele período ainda não foi registrada |
+| Sequência em risco | 19:00, se ainda não houve rotina no dia e a sequência é de 2 dias ou mais |
+| Produto perto de vencer | 10:00; um aviso 30 dias antes e outro na última semana (vários produtos viram uma notificação só) |
+| Procedimento | Véspera às 19:00 e no dia às 08:00 |
+| Produto pausado | 10:00, quando completa 30 dias pausado |
+
+### Experiência do app
+
+- **PWA instalável:** depois de 1 minuto de uso, o app mostra um convite para instalar. O convite tem passo a passo para iPhone e Android e nunca aparece no meio de um formulário.
+- **Sem internet:** as páginas abrem uma tela "Você está sem internet". Fotos e arquivos do app ficam guardados no aparelho.
+- **Splash:** uma abertura animada com o logo, uma vez por sessão.
+- **Celular deitado:** um aviso pede para girar o aparelho.
+- **Telas grandes:** o app aparece numa moldura com largura de celular, ao lado do logo e de um QR code.
+- **Visual:** glassmorphism, folhas animadas e paleta em tons de verde.
 
 ## Tecnologias
 
-| Camada | Tecnologias |
+| Camada | Tecnologia |
 | --- | --- |
-| Framework | [Next.js 16](https://nextjs.org/) com App Router |
-| Interface | [React 19](https://react.dev/), TypeScript e Tailwind CSS |
-| Componentes e estilo | Radix UI, `class-variance-authority`, `clsx`, `tailwind-merge`, Lucide React e `tailwindcss-animate` |
-| Animações | Framer Motion |
-| Formatação de datas | date-fns |
-| Backend e autenticação | Supabase (`@supabase/supabase-js` e `@supabase/ssr`) |
-| Notificações | Sonner |
-| Qualidade de código | ESLint e TypeScript em modo estrito |
-| PWA | Web App Manifest, ícones e service worker |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
+| Interface | React 19, TypeScript (modo estrito), Tailwind CSS 3 |
+| Componentes | Radix UI (Slot, Label), `class-variance-authority`, `clsx`, `tailwind-merge`, Lucide React |
+| Animações | Framer Motion, `tailwindcss-animate` |
+| Arrastar e soltar | dnd-kit |
+| Datas | date-fns (locale `pt-BR`) |
+| Backend | Supabase: autenticação, Postgres com RLS, Storage, `pg_cron` e `pg_net` |
+| Push | Web Push com VAPID (`web-push`) e service worker próprio |
+| Feedback | Sonner (toasts personalizados) |
+| Métricas | Vercel Analytics |
+| Hospedagem | Vercel |
 
-## Arquitetura e organização
+## Como rodar localmente
 
-O projeto usa o App Router do Next.js. As rotas ficam em `src/app`, enquanto a lógica reutilizável é separada entre componentes, hooks, serviços, providers, tipos e utilitários.
+**Pré-requisitos:** Node.js 20 ou superior e um projeto Supabase com o schema aplicado (veja [Banco de dados](#banco-de-dados)).
 
-```text
-.
-├── public/                     # Imagens, ícones, manifesto e service worker
-├── src/
-│   ├── app/                    # Rotas, layouts e telas do App Router
-│   │   ├── auth/               # Login, cadastro e callback de autenticação
-│   │   ├── collection/         # Coleção, produtos, procedimentos e novo produto
-│   │   ├── favorites/          # Produtos favoritados
-│   │   ├── profile/            # Perfil do usuário
-│   │   ├── routines/           # Rotinas e histórico
-│   │   ├── layout.tsx          # Layout raiz, fontes, metadata e viewport
-│   │   ├── page.tsx            # Página inicial
-│   │   └── manifest.ts         # Manifesto PWA gerado pelo Next.js
-│   ├── components/
-│   │   ├── auth/               # Componentes de autenticação
-│   │   ├── collection/         # Componentes da coleção
-│   │   ├── home/               # Hero e seções da página inicial
-│   │   ├── layout/             # Cabeçalho, navegação e elementos de layout
-│   │   ├── modals/             # Modais da aplicação
-│   │   ├── routines/           # Componentes das rotinas
-│   │   └── ui/                 # Componentes de interface reutilizáveis
-│   ├── hooks/                  # Encapsulam estado e operações de domínio
-│   ├── lib/                    # Clientes Supabase e funções utilitárias
-│   │   └── supabase/           # Clientes client/server e atualização de sessão
-│   ├── providers/              # Contextos globais de autenticação e onboarding
-│   ├── services/               # Comunicação com o Supabase por domínio
-│   └── types/                  # Tipos da aplicação e tipos gerados do banco
-├── supabase/
-│   ├── migrations/             # Migrações SQL versionadas
-│   └── config.toml             # Configuração local do Supabase CLI
-├── middleware.ts               # Renovação de sessão nas rotas protegidas
-├── tailwind.config.ts          # Configuração do Tailwind
-└── package.json                # Dependências e comandos do projeto
-```
-
-### Fluxo de dados
-
-1. Os componentes e páginas acionam hooks e serviços conforme a funcionalidade.
-2. Os serviços centralizam as consultas e mutações ao Supabase.
-3. Os tipos em `src/types/database.types.ts` tipam as tabelas do banco; `src/types/db.ts` expõe aliases de domínio como `Product`, `Routine` e `Profile`.
-4. Os providers mantêm os estados globais de autenticação, onboarding e notificações disponíveis para a interface.
-5. O `middleware.ts` atualiza a sessão do Supabase nas áreas autenticadas: coleção, favoritos, rotinas e perfil.
-
-## Rotas
-
-| Rota | Descrição |
-| --- | --- |
-| `/` | Página inicial e apresentação da aplicação |
-| `/auth/login` | Login |
-| `/auth/sign-up` | Cadastro de conta |
-| `/auth/callback` | Retorno do fluxo de autenticação do Supabase |
-| `/collection` | Visão principal da coleção de skincare |
-| `/collection/newProduct` | Cadastro de produto |
-| `/collection/products` | Listagem e gerenciamento de produtos |
-| `/collection/procedures` | Procedimentos cadastrados |
-| `/favorites` | Produtos marcados como favoritos |
-| `/routines` | Rotinas diurnas/noturnas e histórico |
-| `/profile` | Perfil e preferências do usuário |
-
-## Integração com Supabase
-
-O Supabase é usado para autenticação, persistência e controle de acesso aos dados. A aplicação possui clientes separados para navegador e servidor em `src/lib/supabase/`, além de um middleware que preserva a sessão por cookies.
-
-Os principais domínios de dados são:
-
-- `profiles`: informações do perfil do usuário;
-- `products`: produtos cadastrados e seus dados de uso;
-- `finished_products`: histórico de produtos finalizados;
-- `user_routines`: rotinas salvas por período e data;
-- `procedures`: procedimentos de skincare;
-- `skin_moods`: registro diário do estado da pele;
-- notificações e dados de onboarding, quando aplicável.
-
-As migrações SQL ficam em `supabase/migrations`. A migração mais recente adiciona observações às rotinas e há uma regra de unicidade para limitar o registro de estado da pele a uma entrada diária por usuário.
-
-## Pré-requisitos
-
-- [Node.js](https://nodejs.org/) 20 ou superior.
-- npm (ou outro gerenciador compatível). O repositório contém `bun.lock`, portanto o Bun também pode ser usado se for o padrão do time.
-- Um projeto Supabase configurado, com o schema e as políticas de acesso necessários.
-
-## Instalação e execução local
-
-1. Clone o repositório e entre na pasta do projeto:
-
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd wms
-   ```
-
-2. Instale as dependências:
+1. Instale as dependências:
 
    ```bash
    npm install
    ```
 
-3. Crie o arquivo `.env.local` na raiz do projeto:
+   O lockfile versionado é o `bun.lock`. Se usar Bun (`bun install`), o lockfile continua em dia. Ao mudar dependências, mantenha o `bun.lock` sincronizado.
 
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_anon
-   ```
+2. Crie o arquivo `.env.local` na raiz com as variáveis da próxima seção.
 
-4. Aplique as migrações em `supabase/migrations` ao banco Supabase correspondente.
-
-5. Inicie o servidor de desenvolvimento:
+3. Rode o servidor de desenvolvimento:
 
    ```bash
    npm run dev
    ```
 
-6. Abra [http://localhost:3000](http://localhost:3000) no navegador.
+4. Abra [http://localhost:3000](http://localhost:3000).
 
-> O arquivo `.env.local` é ignorado pelo Git e não deve ser versionado. Nunca exponha chaves sensíveis em commits, issues ou documentação pública.
+> Em `localhost`, o service worker não é registrado e não guarda nada em cache. Para testar o modo offline ou o push, use a build de produção (`npm run build && npm run start`) ou o ambiente da Vercel.
 
-## Comandos disponíveis
+## Variáveis de ambiente
+
+| Variável | Uso | Onde é lida |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase | navegador e servidor |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase | navegador e servidor |
+| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`) que ignora o RLS | só servidor: exclusão de conta e lembretes |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Chave pública VAPID para inscrever o aparelho no push | navegador e servidor |
+| `VAPID_PRIVATE_KEY` | Chave privada VAPID para assinar os envios | só servidor |
+| `VAPID_SUBJECT` | Contato do remetente do push (`mailto:...` ou URL) | só servidor |
+| `CRON_SECRET` | Senha que o `pg_cron` envia para a rota de lembretes | só servidor |
+
+Para gerar um par de chaves VAPID:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+> O `.env.local` é ignorado pelo Git. Nunca coloque chaves em commits, issues ou na documentação. Toda variável nova também precisa ser configurada na Vercel.
+
+## Comandos
 
 | Comando | Descrição |
 | --- | --- |
-| `npm run dev` | Inicia o ambiente de desenvolvimento com hot reload |
-| `npm run build` | Gera a build de produção |
-| `npm run start` | Inicia a aplicação a partir da build de produção |
-| `npm run lint` | Executa a verificação do ESLint |
+| `npm run dev` | Servidor de desenvolvimento em `http://localhost:3000` |
+| `npm run build` | Build de produção (é o que a Vercel executa) |
+| `npm run start` | Sobe a build de produção localmente |
+| `npm run lint` | ESLint em todo o projeto |
+| `npx tsc --noEmit` | Checagem de tipos |
 
-Para testar a build de produção localmente:
+Não há testes automatizados. Telas e fluxos alterados devem ser conferidos no navegador.
 
-```bash
-npm run build
-npm run start
+## Estrutura de pastas
+
+```text
+.
+├── middleware.ts              # Renova a sessão do Supabase nas áreas logadas
+├── next.config.mjs            # Cabeçalhos de segurança, cache do sw.js e imagens remotas
+├── public/
+│   ├── sw.js                  # Service worker: cache, tela offline e push
+│   ├── offline.html           # Tela exibida sem internet
+│   ├── qr-app.svg             # QR code da versão de tela grande
+│   └── icons/                 # Ícones do PWA e favicons
+├── skills/                    # Instruções para o assistente de código (commit e checagens)
+├── supabase/
+│   ├── migrations/            # Migrações SQL versionadas
+│   └── config.toml            # Configuração do Supabase CLI
+└── src/
+    ├── app/                   # Rotas (App Router), layout raiz, manifest, robots, sitemap
+    │   └── api/               # Rotas de servidor: exclusão de conta e cron de lembretes
+    ├── components/            # Componentes por domínio (collection, routines, profile…) e ui/
+    ├── hooks/                 # Estado e regras de tela (useProducts, useSaveRoutine…)
+    ├── lib/                   # Funções puras: datas, preços, rotinas, push, PWA, Supabase
+    ├── providers/             # Contextos: autenticação, onboarding, instalação, dados da home
+    ├── services/              # Consultas e mutações no Supabase, por domínio
+    └── types/                 # Tipos gerados do banco e tipos de domínio
 ```
 
-## Convenções do projeto
+## Rotas
 
-- Use TypeScript e o alias `@/` para imports a partir de `src`.
-- Mantenha operações com dados dentro de `src/services` e reutilize hooks para lógica de interface/estado.
-- Crie componentes reutilizáveis em `src/components/ui` e agrupe os específicos de uma funcionalidade em sua pasta de domínio.
-- Adicione mudanças de schema como novas migrações em `supabase/migrations`; não altere migrações já aplicadas em ambientes compartilhados.
-- Verifique o lint antes de abrir um pull request:
+| Rota | Acesso | Descrição |
+| --- | --- | --- |
+| `/` | Público | Início, estado da pele e registro de rotina |
+| `/auth/login`, `/auth/sign-up` | Público | Login e cadastro |
+| `/auth/forgot-password` | Público | Pedido do link de recuperação de senha |
+| `/auth/reset-password` | Link do e-mail | Definição da nova senha |
+| `/auth/callback` | Público | Retorno do login com Google e do link de recuperação de senha |
+| `/collection` | Logado | Redireciona para `/collection/products` |
+| `/collection/products` | Logado | Produtos (`?q=` busca, `?category=` filtro) |
+| `/collection/procedures` | Logado | Procedimentos (`?q=` busca, `?status=upcoming\|done`) |
+| `/collection/newProduct`, `/collection/newProcedure` | Logado | Cadastro de produto e de procedimento |
+| `/routines` | Logado | Sequência, linha do tempo e calendário de rotinas |
+| `/favorites` | Logado | Produtos favoritos |
+| `/profile` | Logado | Perfil, números, notificações e conta |
+| `/profile/finished` | Logado | Histórico de produtos terminados |
+| `/privacidade`, `/termos` | Público | Política de privacidade e Termos de uso |
+| `/api/account` (`DELETE`) | Token da sessão | Exclui a conta de quem chamou |
+| `/api/cron/notifications` | `CRON_SECRET` | Calcula e envia os lembretes |
 
-  ```bash
-  npm run lint
-  ```
+## Banco de dados
+
+O banco é o Postgres do Supabase. Todas as tabelas do usuário têm RLS, de modo que cada pessoa só lê e altera os próprios dados.
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `profiles` | Nome, foto, data de nascimento, tipo de pele, preocupações e se o onboarding foi feito |
+| `products` | Coleção: dados do produto, status (`closed`, `open`, `paused`), quantidade, datas e favorito |
+| `user_routines` | Uma linha por dia e período (`diurna`/`noturna`), com a lista de produtos usados (`jsonb`) e notas |
+| `finished_products` | Histórico de produtos terminados, com nota, duração e se compraria de novo |
+| `procedures` | Procedimentos, sessões, valor e notas |
+| `skin_moods` | Estados da pele (1 ou 2 por registro, 1 registro por dia) |
+| `notifications` | Notificações do sininho |
+| `push_subscriptions` | Aparelhos inscritos para receber push |
+| `notification_preferences` | Lembretes escolhidos, horários e fuso |
+| `push_notification_log` | Lembretes já enviados, para nunca repetir (só o servidor acessa) |
+
+**Storage:**
+
+- `avatars/<user_id>/`: fotos de perfil.
+- `products/<user_id>/`: fotos dos produtos.
+
+As mudanças de schema ficam em `supabase/migrations/` (`AAAAMMDD_descricao.sql`). O tipo `src/types/database.types.ts` precisa acompanhar o schema. O agendamento dos lembretes está em `20261123_push_reminders_cron_url.sql`, que substitui o de `20261112_push_reminders_cron.sql`. O cron lê do Vault do Supabase o `cron_secret` (mesmo valor do `CRON_SECRET`) e o `app_url` (domínio do app, criado automaticamente pela migração).
 
 ## Deploy
 
-Por ser uma aplicação Next.js, o projeto pode ser publicado na Vercel ou em qualquer ambiente compatível com Node.js. No ambiente de produção, configure as mesmas variáveis abaixo:
+O deploy é feito na Vercel a cada push na branch `main`.
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
+1. Configure na Vercel todas as [variáveis de ambiente](#variáveis-de-ambiente).
+2. No Supabase:
+   - aplique as migrações;
+   - ative as extensões `pg_cron` e `pg_net`;
+   - salve o `cron_secret` no Vault (o `app_url` é criado pela migração);
+   - cadastre `https://<domínio>/auth/callback` nas URLs de redirecionamento da autenticação (usada pelo Google e pela recuperação de senha);
+   - ative o provedor Google.
+3. Se o domínio mudar, atualize o segredo `app_url` no Vault (instruções em `20261123_push_reminders_cron_url.sql`). Trocar de projeto Supabase só exige atualizar as variáveis de ambiente: o `next.config.mjs` lê o host de `NEXT_PUBLIC_SUPABASE_URL`.
 
-Também garanta que as URLs de redirecionamento de autenticação estejam cadastradas nas configurações do Supabase para o domínio de produção.
+## Convenções
+
+- Textos da interface, comentários e documentação em português. Mensagens de commit em inglês, no padrão Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `test`, `chore`).
+- Imports a partir de `src` com o alias `@/`.
+- Consultas ao Supabase ficam em `src/services`; regras de tela, em `src/hooks`; funções puras, em `src/lib`.
+- Categorias de produto vêm de `PRODUCT_CATEGORIES` em `src/lib/category.ts`; para criar uma nova, adicione-a lá e o ícone correspondente em `src/components/collection/categoryIcons.tsx`.
+- Mutações que afetam produtos ou rotinas chamam `clearHomeDataCache()`.
+- Datas de rotina e de estado da pele são chaves locais `yyyy-MM-dd`. Use os helpers de `src/lib/date.ts` em vez de `new Date(string)` ou `toISOString()`.
+- Componentes reutilizáveis ficam em `src/components/ui`; os de uma funcionalidade, na pasta do domínio.
+- Nunca edite uma migração já aplicada: crie uma nova.
+
+## Limitações conhecidas
+
+- O schema base foi criado direto no Supabase e não está nas migrações: as tabelas `profiles`, `products`, `user_routines`, `skin_moods` e `notifications`, o bucket `products` e a criação automática da linha de `profiles` no cadastro (o app não cria essa linha). Para recriar o banco do zero, é preciso exportar esse schema do projeto atual.
+- Não há testes automatizados.
 
 ## Licença
 
-Este projeto não possui uma licença declarada no repositório. Antes de reutilizar ou distribuir o código, alinhe a licença com a autoria do projeto.
+O projeto não declara uma licença. Antes de reutilizar ou distribuir o código, alinhe com a autora.
