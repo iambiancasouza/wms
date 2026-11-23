@@ -145,7 +145,6 @@ async function getExpiryReminders(
     .from('products')
     .select('id, name, expiry_date')
     .eq('user_id', userId)
-    .neq('status', 'finished')
     .not('expiry_date', 'is', null)
     .lte('expiry_date', addDaysToDateKey(local.dateKey, 30))
     .gte('expiry_date', local.dateKey)

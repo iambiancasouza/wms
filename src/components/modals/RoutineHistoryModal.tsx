@@ -17,7 +17,6 @@ interface RoutineHistoryModalProps {
   onCloseAction: () => void
   onEditAction?: (period: 'diurna' | 'noturna', products: Product[], routineId?: string, editDate?: Date, notes?: string | null) => void
   allProducts: Product[]
-  readOnly?: boolean
   /** Rotinas já carregadas. Quando informado, o modal não consulta o Supabase. */
   routines?: Routine[]
 }
@@ -27,7 +26,6 @@ export function RoutineHistoryModal({
   onCloseAction,
   onEditAction,
   allProducts,
-  readOnly = false,
   routines: loadedRoutines,
 }: RoutineHistoryModalProps) {
   const [currentDate, setCurrentDate] = useState(date)
@@ -121,7 +119,7 @@ export function RoutineHistoryModal({
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    {!readOnly && onEditAction && (
+                    {onEditAction && (
                       <button 
                         onClick={() => onEditAction('diurna', morningProducts, morningRoutine?.id, currentDate, morningNotes)}
                         className="p-2 text-gray-400 hover:text-[#c78255] transition-colors rounded-full hover:bg-orange-50 active:scale-95"
@@ -167,7 +165,7 @@ export function RoutineHistoryModal({
                   ) : (
                     <div className="flex flex-col items-center justify-center py-4 text-gray-400 w-full text-center">
                       <p className="text-sm font-medium">Nenhum produto registado.</p>
-                      {!readOnly && onEditAction && (
+                      {onEditAction && (
                         <p className="text-[10px] mt-1 tracking-wide uppercase text-gray-300">Clique no lápis para adicionar</p>
                       )}
                     </div>
@@ -196,7 +194,7 @@ export function RoutineHistoryModal({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {!readOnly && onEditAction && (
+                    {onEditAction && (
                       <button 
                         onClick={() => onEditAction('noturna', eveningProducts, eveningRoutine?.id, currentDate, eveningNotes)}
                         className="p-2 text-gray-400 hover:text-[#8695c5] transition-colors rounded-full hover:bg-indigo-50 active:scale-95"
@@ -242,7 +240,7 @@ export function RoutineHistoryModal({
                   ) : (
                     <div className="flex flex-col items-center justify-center py-4 text-gray-400 w-full text-center">
                       <p className="text-sm font-medium">Nenhum produto registado.</p>
-                      {!readOnly && onEditAction && (
+                      {onEditAction && (
                         <p className="text-[10px] mt-1 tracking-wide uppercase text-gray-300">Clique no lápis para adicionar</p>
                       )}
                     </div>

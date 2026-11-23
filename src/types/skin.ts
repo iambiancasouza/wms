@@ -6,7 +6,7 @@ export type SkinMood =
   | 'sensitive'
   | 'dull'
 
-export interface SkinMoodOption {
+interface SkinMoodOption {
   value: SkinMood
   label: string
   description: string

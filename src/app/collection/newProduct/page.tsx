@@ -4,7 +4,6 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,9 +16,10 @@ import {
   Moon
 } from 'lucide-react'
 import { showToast } from '@/providers/ToasterProvider'
+import { useAuth } from '@/providers/UserAuthProvider'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
-import { Product } from '@/types/db'
-import { clearHomeDataCache } from '@/lib/home-data-cache'
+import { createProduct } from '@/services/product.service'
+import { DEFAULT_PRODUCT_CATEGORY, PRODUCT_CATEGORIES } from '@/lib/category'
 import { parsePrice, maskPrice } from '@/lib/price'
 
 interface ProductFormData {
@@ -32,12 +32,12 @@ interface ProductFormData {
   opened_at: string
   expiry_date: string
   review: string
-  status: 'closed' | 'open' | 'finished'
+  status: 'closed' | 'open'
 }
 
 export default function NewProductPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const { user } = useAuth()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [isLoading, setIsLoading] = useState(false)
@@ -47,7 +47,7 @@ export default function NewProductPage() {
   const [formData, setFormData] = useState<ProductFormData>({
     name: '',
     brand: '',
-    category: 'limpeza',
+    category: DEFAULT_PRODUCT_CATEGORY,
     usage_frequency: 'both',
     quantity: 1,
     price: '',
@@ -74,55 +74,27 @@ export default function NewProductPage() {
     setIsLoading(true)
 
     try {
-      const {
-        data: { user }
-      } = await supabase.auth.getUser()
-
       if (!user) throw new Error('Usuário não autenticado')
 
-      let image_url: string = ''
+      await createProduct(
+        user.id,
+        {
+          name: formData.name,
+          brand: formData.brand,
+          category: formData.category,
+          usage_frequency: formData.usage_frequency,
+          quantity: Number(formData.quantity) > 0 ? Number(formData.quantity) : 1,
+          price: parsePrice(formData.price),
+          status: formData.status,
+          opened_at: formData.opened_at || null,
+          expiry_date: formData.expiry_date || null,
+          paused_at: null,
+          review: formData.review || null,
+          is_favorite: false
+        },
+        imageFile
+      )
 
-      if (imageFile) {
-        const fileExt = imageFile.name.split('.').pop()
-        const fileName = `${user.id}/${Date.now()}.${fileExt}`
-
-        const { error: uploadError } = await supabase.storage
-          .from('products')
-          .upload(fileName, imageFile)
-
-        if (uploadError) throw uploadError
-
-        const { data } = supabase.storage
-          .from('products')
-          .getPublicUrl(fileName)
-
-        image_url = data.publicUrl
-      }
-
-      const priceValue = parsePrice(formData.price)
-
-      const newProduct: Omit<Product, 'id' | 'created_at'> = {
-        user_id: user.id,
-        name: formData.name,
-        brand: formData.brand,
-        category: formData.category,
-        usage_frequency: formData.usage_frequency,
-        quantity: Number(formData.quantity) > 0 ? Number(formData.quantity) : 1,
-        price: priceValue,
-        status: formData.status,
-        opened_at: formData.opened_at || null,
-        expiry_date: formData.expiry_date || null,
-        paused_at: null,
-        review: formData.review || null,
-        image_url: image_url,
-        is_favorite: false
-      }
-
-      const { error } = await supabase.from('products').insert(newProduct)
-
-      if (error) throw error
-
-      clearHomeDataCache(user.id)
       showToast.success('Produto salvo!')
       router.push('/collection/products')
       router.refresh()
@@ -222,20 +194,11 @@ export default function NewProductPage() {
                     setFormData({ ...formData, category: e.target.value })
                   }
                 >
-                  <option value="limpeza">Limpeza</option>
-                  <option value="tonico">Tônico/Essence</option>
-                  <option value="antioxidante">Antioxidante</option>
-                  <option value="tratamento">Tratamento/Slow-aging</option>
-                  <option value="tretinoina">Tretinoína</option>
-                  <option value="acido_azelaico">Ácido azeláico</option>
-                  <option value="hidratacao">Hidratante</option>
-                  <option value="barreira">Barreira/Reparador</option>
-                  <option value="olhos">Área dos olhos</option>
-                  <option value="labios">Labial</option>
-                  <option value="protecao">Protetor</option>
-                  <option value="mascara">Máscara</option>
-                  <option value="corporal">Corporal</option>
-                  <option value="beauty_tech">Beauty tech device</option>
+                  {PRODUCT_CATEGORIES.map(category => (
+                    <option key={category.id} value={category.id}>
+                      {category.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

@@ -8,9 +8,6 @@ export type NotificationPreferencesUpdate = Omit<
   'user_id' | 'updated_at'
 >
 
-export type PushSubscriptionRow =
-  Database['public']['Tables']['push_subscriptions']['Row']
-
 // Conteúdo que o sw.js recebe e mostra na notificação
 export interface PushPayload {
   title: string

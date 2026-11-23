@@ -48,7 +48,6 @@ export function useNotifications(userId?: string) {
   const markAllAsRead = useCallback(async () => {
     if (!userId || notifications.every(n => n.read)) return
 
-    // Atualiza a tela na hora; o banco é atualizado em seguida
     setNotifications(current => current.map(n => ({ ...n, read: true })))
 
     try {
@@ -68,7 +67,6 @@ export function useNotifications(userId?: string) {
       try {
         await deleteNotification(userId, notificationId)
       } catch (error) {
-        // Se falhar no banco, a notificação volta para a lista
         console.error('Erro ao apagar notificação:', error)
         setNotifications(previous)
       }

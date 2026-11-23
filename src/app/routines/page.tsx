@@ -32,7 +32,7 @@ interface JournalingConfig {
 }
 
 function RoutinesContent() {
-  const { routines, loading, products, allProducts, refresh } = useHomeData()
+  const { routines, loading, allProducts, refresh } = useHomeData()
   const { today, todayKey } = useTodayLocal()
   const [view, setView] = useState<ViewMode>('timeline')
   const [selectedHistoryDate, setSelectedHistoryDate] = useState<Date | null>(null)
@@ -112,7 +112,7 @@ function RoutinesContent() {
         <RoutineHistoryModal
           date={selectedHistoryDate}
           routines={routines}
-          allProducts={allProducts || products || []}
+          allProducts={allProducts}
           onCloseAction={() => setSelectedHistoryDate(null)}
           onEditAction={handleEditFromHistory}
         />
@@ -125,7 +125,7 @@ function RoutinesContent() {
           initialSelectedProducts={journalingConfig.initialProducts}
           routineId={journalingConfig.routineId}
           initialNotes={journalingConfig.initialNotes}
-          products={products || allProducts || []}
+          products={allProducts}
           onCloseAction={() => setJournalingConfig(null)}
           onSavedAction={() => refresh({ force: true })}
           onNavigateDateAction={date => openJournaling(journalingConfig.period, date)}

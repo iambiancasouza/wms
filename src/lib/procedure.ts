@@ -69,7 +69,7 @@ export function toProcedureForm(procedure: Procedure): ProcedureFormData {
   }
 }
 
-export function getProcedureStatus(
+function getProcedureStatus(
   procedure: Procedure,
   todayKey: string
 ): ProcedureStatus {

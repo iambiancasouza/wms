@@ -3,23 +3,11 @@
 import { useState, Suspense, useCallback, memo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
-  Bath,
   CalendarClock,
   ChevronDown,
   CircleCheck,
-  Citrus,
-  Dna,
-  Droplet,
-  Droplets,
-  Eye,
-  FlaskConical,
-  GlassWater,
   LayoutGrid,
-  Microscope,
-  Search,
-  ShieldCheck,
-  Sun,
-  Zap
+  Search
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { AddMenu } from '@/components/collection/AddMenu'
@@ -29,7 +17,9 @@ import {
   FilterSheet,
   type FilterOption
 } from '@/components/collection/FilterSheet'
+import { CATEGORY_ICONS } from '@/components/collection/categoryIcons'
 import { PROCEDURE_STATUS_PARAM } from '@/lib/procedure'
+import { PRODUCT_CATEGORIES } from '@/lib/category'
 
 const SEGMENT_ACTIVE_CLASS =
   'bg-white text-[#3a6b4d] shadow-[0_2px_8px_rgba(58,107,77,0.12),inset_0_1px_0_#ffffff]'
@@ -37,18 +27,10 @@ const SEGMENT_INACTIVE_CLASS = 'text-[#3a6b4d]/55 hover:text-[#3a6b4d]'
 
 const PRODUCT_FILTERS: FilterOption[] = [
   { id: 'all', label: 'Todos', icon: LayoutGrid },
-  { id: 'limpeza', label: 'Limpeza', icon: Droplets },
-  { id: 'tonico', label: 'Tônico/Essence', icon: Droplet },
-  { id: 'hidratacao', label: 'Hidratação', icon: GlassWater },
-  { id: 'antioxidante', label: 'Antioxidante', icon: Citrus },
-  { id: 'tratamento', label: 'Tratamento/Slow-aging', icon: FlaskConical },
-  { id: 'tretinoina', label: 'Tretinoína', icon: Dna },
-  { id: 'acido_azelaico', label: 'Ácido azeláico', icon: Microscope },
-  { id: 'barreira', label: 'Barreira/Reparador', icon: ShieldCheck },
-  { id: 'protecao', label: 'Protetor', icon: Sun },
-  { id: 'olhos', label: 'Área dos olhos', icon: Eye },
-  { id: 'corporal', label: 'Corporal', icon: Bath },
-  { id: 'beauty_tech', label: 'Beauty tech device', icon: Zap }
+  ...PRODUCT_CATEGORIES.map(category => ({
+    ...category,
+    icon: CATEGORY_ICONS[category.id]
+  }))
 ]
 
 const PROCEDURE_FILTERS: FilterOption[] = [
