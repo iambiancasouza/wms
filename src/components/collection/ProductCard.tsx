@@ -1,13 +1,13 @@
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import {
-  Sparkles,
-  Package,
-  Heart,
-  Calendar,
-  Check,
-  Edit2
-} from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Sparkles, Package, Heart, Calendar, Check, Edit2 } from 'lucide-react'
 import { Product } from '@/types/db'
+
+// Mesmo path do ícone Heart do lucide.
+const HEART_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" fill="black" stroke="black" stroke-width="1" stroke-linejoin="round"/></svg>'
+)}")`
 
 const formatDate = (dateString: string | null) => {
   if (!dateString) return ''
@@ -40,6 +40,28 @@ export function ProductCard({
 
   const showStockBadge = quantity > 1 && product.status !== 'finished'
 
+  const reduceMotion = useReducedMotion()
+  const [likeBurst, setLikeBurst] = useState<number | null>(null)
+  const burstTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (burstTimeout.current) clearTimeout(burstTimeout.current)
+    }
+  }, [])
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+
+    if (!product.is_favorite && !reduceMotion) {
+      if (burstTimeout.current) clearTimeout(burstTimeout.current)
+      setLikeBurst(Date.now())
+      burstTimeout.current = setTimeout(() => setLikeBurst(null), 700)
+    }
+
+    onToggleFavorite(product)
+  }
+
   return (
     <div className="group relative w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-lg transition-all duration-300 bg-gray-900">
       {imageUrl ? (
@@ -56,6 +78,46 @@ export function ProductCard({
       )}
 
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-80" />
+
+      <AnimatePresence>
+        {likeBurst !== null && (
+          <motion.div
+            key={likeBurst}
+            aria-hidden
+            className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
+          >
+            {/* Sem `opacity` aqui: opacidade < 1 num ancestral desliga o backdrop-filter. */}
+            <motion.div
+              initial={{ scale: 0.3 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 1.4, transition: { duration: 0.25 } }}
+              transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+            >
+              <div className="relative w-20 h-20">
+                <motion.div
+                  className="absolute inset-0"
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+                    backdropFilter: 'blur(12px)',
+                    WebkitBackdropFilter: 'blur(12px)',
+                    maskImage: HEART_MASK,
+                    WebkitMaskImage: HEART_MASK,
+                    maskSize: '100% 100%',
+                    WebkitMaskSize: '100% 100%'
+                  }}
+                  exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                />
+                <motion.div
+                  className="absolute inset-0"
+                  exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                >
+                  <Heart className="w-20 h-20 text-white/70" strokeWidth={1} />
+                </motion.div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="absolute top-0 left-0 w-full p-2 flex justify-between items-start z-20">
         <div className="flex flex-col gap-1 items-start">
@@ -87,19 +149,31 @@ export function ProductCard({
           )}
         </div>
 
-        <button
-          onClick={e => {
-            e.stopPropagation()
-            onToggleFavorite(product)
-          }}
-          className="text-white/80 hover:text-red-400 transition-colors hover:scale-110 active:scale-95"
+        <motion.button
+          type="button"
+          onClick={handleFavoriteClick}
+          aria-label={
+            product.is_favorite ? 'Remover dos favoritos' : 'Favoritar'
+          }
+          aria-pressed={!!product.is_favorite}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.85 }}
+          className="text-white/80 hover:text-red-400 transition-colors"
         >
-          <Heart
-            className={`w-5 h-5 drop-shadow-md ${
-              product.is_favorite ? 'fill-red-500 text-red-500' : ''
-            }`}
-          />
-        </button>
+          <motion.span
+            key={likeBurst ?? 'idle'}
+            className="block"
+            initial={likeBurst !== null ? { scale: 0.6 } : false}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 12 }}
+          >
+            <Heart
+              className={`w-5 h-5 drop-shadow-md ${
+                product.is_favorite ? 'fill-red-500 text-red-500' : ''
+              }`}
+            />
+          </motion.span>
+        </motion.button>
       </div>
 
       <div className="absolute w-full px-3 py-0.5 z-10 text-white flex flex-col justify-end h-full pointer-events-none">
