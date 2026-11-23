@@ -12,7 +12,8 @@ export default function robots(): MetadataRoute.Robots {
         '/favorites',
         '/routines',
         '/profile',
-        '/auth/callback'
+        '/auth/callback',
+        '/auth/reset-password'
       ]
     },
     sitemap: `${SITE_URL}/sitemap.xml`
