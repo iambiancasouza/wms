@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/site'
 import { PRIVACY_PATH, TERMS_PATH } from '@/lib/legal'
 
-// Só páginas públicas; as demais exigem login (ver middleware.ts)
+// Só páginas públicas; as demais exigem login (ver proxy.ts)
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
