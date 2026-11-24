@@ -4,7 +4,7 @@ import { createNotification } from '@/services/notification.service'
 import { clearHomeDataCache } from '@/lib/home-data-cache'
 import { countProductUses } from '@/lib/product-uses'
 import { compressImage } from '@/lib/image'
-import { getTodayLocal, parseDateKey } from '@/lib/date'
+import { formatDateKey, getTodayLocal, parseDateKey } from '@/lib/date'
 import { differenceInCalendarDays } from 'date-fns'
 
 const PRODUCT_IMAGES_BUCKET = 'products'
@@ -131,7 +131,7 @@ export async function finishProduct(product: Product, details: FinishDetails) {
     image_url: product.image_url,
     category: product.category,
     started_at: product.opened_at,
-    finished_at: new Date().toISOString(),
+    finished_at: formatDateKey(getTodayLocal()),
     duration_days: days,
     rating: details.rating,
     would_rebuy: details.wouldRebuy,
