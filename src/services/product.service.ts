@@ -4,6 +4,8 @@ import { createNotification } from '@/services/notification.service'
 import { clearHomeDataCache } from '@/lib/home-data-cache'
 import { countProductUses } from '@/lib/product-uses'
 import { compressImage } from '@/lib/image'
+import { getTodayLocal, parseDateKey } from '@/lib/date'
+import { differenceInCalendarDays } from 'date-fns'
 
 const PRODUCT_IMAGES_BUCKET = 'products'
 const PUBLIC_PATH_MARKER = `/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/`
@@ -106,11 +108,14 @@ export interface FinishDetails {
   review: string
 }
 
-// Dias desde que o produto foi aberto; null se nunca foi aberto
+// Dias de calendário desde que o produto foi aberto (mínimo 1); null se nunca
+// foi aberto. opened_at é um dia local (yyyy-MM-dd), não um instante
 export function getUsageDays(product: Product) {
   if (!product.opened_at) return null
-  const diffTime = Math.abs(Date.now() - new Date(product.opened_at).getTime())
-  return Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)))
+  return Math.max(
+    1,
+    differenceInCalendarDays(getTodayLocal(), parseDateKey(product.opened_at))
+  )
 }
 
 // Terminei: guarda no histórico e tira 1 unidade da coleção. Se ainda houver
