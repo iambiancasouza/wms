@@ -312,6 +312,7 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
+          mood_date: string
           moods: string[] | null
           notes: string | null
           user_id: string | null
@@ -319,6 +320,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string
+          mood_date?: string
           moods?: string[] | null
           notes?: string | null
           user_id?: string | null
@@ -326,6 +328,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
+          mood_date?: string
           moods?: string[] | null
           notes?: string | null
           user_id?: string | null

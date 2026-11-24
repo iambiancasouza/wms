@@ -92,14 +92,13 @@ function getWeek(today: Date, routineDates: Set<string>): WeekDay[] {
 
 function getSkinSummary(
   today: Date,
-  records: { moods: string[] | null; created_at: string | null }[]
+  records: { moods: string[] | null; mood_date: string }[]
 ) {
   const counts = new Map<string, number>()
   const moodsByDay = new Map<string, string[]>()
 
   for (const record of records) {
-    if (!record.created_at) continue
-    const dateKey = formatDateKey(new Date(record.created_at))
+    const dateKey = normalizeDateKey(record.mood_date)
     const moods = (record.moods ?? [])
       .map(normalizeSkinMood)
       .filter((mood): mood is NonNullable<typeof mood> => mood !== null)
@@ -133,8 +132,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   const today = new Date()
   const todayKey = formatDateKey(today)
   const expiryLimitKey = formatDateKey(addDays(today, 30))
-  const weekAgo = addDays(today, -6)
-  weekAgo.setHours(0, 0, 0, 0)
+  const weekAgoKey = formatDateKey(addDays(today, -6))
 
   const [products, procedures, routines, skinMoods, finished] =
     await Promise.all([
@@ -152,9 +150,9 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
       .eq('user_id', userId),
     supabase
       .from('skin_moods')
-      .select('moods, created_at')
+      .select('moods, mood_date')
       .eq('user_id', userId)
-      .gte('created_at', weekAgo.toISOString()),
+      .gte('mood_date', weekAgoKey),
     supabase
       .from('finished_products')
       .select('duration_days')
