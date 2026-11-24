@@ -183,8 +183,10 @@ npx web-push generate-vapid-keys
 | `npm run start` | Sobe a build de produção localmente |
 | `npm run lint` | ESLint em todo o projeto |
 | `npx tsc --noEmit` | Checagem de tipos |
+| `npm test` | Roda os testes automatizados (Vitest) |
+| `npm run test:watch` | Testes em modo observação, rodando de novo a cada mudança |
 
-Não há testes automatizados. Telas e fluxos alterados devem ser conferidos no navegador.
+Os testes (`*.test.ts`, ao lado de cada módulo) cobrem as regras de `src/lib`: datas, sequência de dias, status de procedimentos, horários dos lembretes, preços, categorias e duração dos produtos. Eles rodam com o fuso fixo em `America/Sao_Paulo` (`vitest.config.mts`), para pegar erros de dia trocado. Telas e fluxos alterados ainda devem ser conferidos no navegador.
 
 ## Estrutura de pastas
 
@@ -284,7 +286,7 @@ O deploy é feito na Vercel a cada push na branch `main`.
 ## Limitações conhecidas
 
 - O schema base foi criado direto no Supabase e não está nas migrações: as tabelas `profiles`, `products`, `user_routines`, `skin_moods` e `notifications`, o bucket `products` e a criação automática da linha de `profiles` no cadastro (o app não cria essa linha). Para recriar o banco do zero, é preciso exportar esse schema do projeto atual.
-- Não há testes automatizados.
+- Os testes automatizados cobrem só as funções puras; telas, hooks e acesso ao banco não têm testes.
 
 ## Licença
 
