@@ -1,15 +1,9 @@
 import { createClient } from '@/lib/supabase/client'
+import { formatDateKey, getTodayLocal } from '@/lib/date'
 import { normalizeSkinMood, SkinMood } from '@/types/skin'
-
-interface TodaySkinMoodRecord {
-  id: string
-  moods: string[] | null
-  created_at: string | null
-}
 
 interface SaveSkinMoodResult {
   action: 'created' | 'updated'
-  recordId: string
 }
 
 async function getAuthenticatedUser() {
@@ -27,32 +21,19 @@ async function getAuthenticatedUser() {
   return { supabase, user }
 }
 
-function getTodayBounds() {
-  const start = new Date()
-  start.setHours(0, 0, 0, 0)
-
-  const end = new Date(start)
-  end.setDate(end.getDate() + 1)
-
-  return {
-    start: start.toISOString(),
-    end: end.toISOString()
-  }
+function getTodayKey() {
+  return formatDateKey(getTodayLocal())
 }
 
 export async function getTodaySkinMood() {
   const { supabase, user } = await getAuthenticatedUser()
-  const { start, end } = getTodayBounds()
 
   const { data, error } = await supabase
     .from('skin_moods')
-    .select('id, moods, created_at')
+    .select('id, moods')
     .eq('user_id', user.id)
-    .gte('created_at', start)
-    .lt('created_at', end)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle<TodaySkinMoodRecord>()
+    .eq('mood_date', getTodayKey())
+    .maybeSingle()
 
   if (error) {
     throw error
@@ -70,41 +51,35 @@ export async function getTodaySkinMood() {
   }
 }
 
-export async function saveSkinMood(
-  moods: SkinMood[],
-  existingMoodId?: string | null
-): Promise<SaveSkinMoodResult> {
+// Um registro por dia: atualiza o de hoje e, se ainda não existir, cria.
+// Buscar pelo dia (e não por um id guardado) evita editar o registro de
+// ontem quando o app fica aberto depois da meia-noite
+export async function saveSkinMood(moods: SkinMood[]): Promise<SaveSkinMoodResult> {
   const { supabase, user } = await getAuthenticatedUser()
-  let targetMoodId = existingMoodId ?? null
+  const moodDate = getTodayKey()
 
-  if (!targetMoodId) {
-    const existingMood = await getTodaySkinMood()
-    targetMoodId = existingMood?.id ?? null
+  const { data: updated, error: updateError } = await supabase
+    .from('skin_moods')
+    .update({ moods })
+    .eq('user_id', user.id)
+    .eq('mood_date', moodDate)
+    .select('id')
+
+  if (updateError) {
+    if (updateError.code === '42501') {
+      throw new Error('RLS_BLOCKED')
+    }
+
+    throw updateError
   }
 
-  if (targetMoodId) {
-    const { error } = await supabase
-      .from('skin_moods')
-      .update({ moods })
-      .eq('id', targetMoodId)
-      .eq('user_id', user.id)
-
-    if (error) {
-      if (error.code === '42501') {
-        throw new Error('RLS_BLOCKED')
-      }
-
-      throw error
-    }
-
-    return {
-      action: 'updated',
-      recordId: targetMoodId
-    }
+  if (updated && updated.length > 0) {
+    return { action: 'updated' }
   }
 
   const { error } = await supabase.from('skin_moods').insert({
     user_id: user.id,
+    mood_date: moodDate,
     moods
   })
 
@@ -120,10 +95,5 @@ export async function saveSkinMood(
     throw error
   }
 
-  const createdMood = await getTodaySkinMood()
-
-  return {
-    action: 'created',
-    recordId: createdMood?.id ?? ''
-  }
+  return { action: 'created' }
 }

@@ -8,7 +8,6 @@ export function useSkinMood() {
   const { isLoggedIn, isLoading: authLoading } = useAuth()
   const [moods, setMoods] = useState<SkinMood[]>([])
   const [savedMoods, setSavedMoods] = useState<SkinMood[]>([])
-  const [todayMoodId, setTodayMoodId] = useState<string | null>(null)
   const [hasMoodToday, setHasMoodToday] = useState(false)
   const [open, setOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -17,7 +16,6 @@ export function useSkinMood() {
     if (!isLoggedIn) {
       setMoods([])
       setSavedMoods([])
-      setTodayMoodId(null)
       setHasMoodToday(false)
       return
     }
@@ -28,7 +26,6 @@ export function useSkinMood() {
 
       setMoods(nextMoods)
       setSavedMoods(nextMoods)
-      setTodayMoodId(todayMood?.id ?? null)
       setHasMoodToday(Boolean(todayMood))
     } catch (error) {
       console.error('Erro ao buscar estado da pele de hoje:', error)
@@ -87,12 +84,11 @@ export function useSkinMood() {
 
     try {
       setIsSaving(true)
-      const result = await saveSkinMood(moods, todayMoodId)
+      const result = await saveSkinMood(moods)
 
       setOpen(false)
       setSavedMoods(moods)
       setMoods(moods)
-      setTodayMoodId(result.recordId || todayMoodId)
       setHasMoodToday(true)
 
       showToast.success(
