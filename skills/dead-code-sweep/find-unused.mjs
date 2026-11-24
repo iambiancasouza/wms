@@ -109,7 +109,7 @@ function findExports(text) {
 // Arquivos analisados e arquivos que só "usam" (configurações)
 const codeFiles = [
   ...walk(path.join(root, 'src'), name => endsWithAny(name, ['.ts', '.tsx'])),
-  path.join(root, 'middleware.ts')
+  path.join(root, 'proxy.ts')
 ].filter(exists)
 const configFiles = [
   'next.config.mjs',
@@ -131,7 +131,7 @@ const NEXT_ENTRY_NAMES = new Set([
   'route', 'manifest', 'robots', 'sitemap', 'opengraph-image', 'icon'
 ])
 function isNextEntry(rel) {
-  if (rel === 'middleware.ts') return true
+  if (rel === 'proxy.ts') return true
   if (!rel.startsWith('src/app/') || !endsWithAny(rel, ['.ts', '.tsx'])) return false
   const fileName = path.posix.basename(rel)
   return NEXT_ENTRY_NAMES.has(fileName.slice(0, fileName.lastIndexOf('.')))
@@ -141,7 +141,7 @@ function isNextEntry(rel) {
 const NEXT_EXPORTS = new Set([
   'metadata', 'viewport', 'generateMetadata', 'generateStaticParams',
   'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS',
-  'config', 'middleware', 'maxDuration', 'dynamic', 'revalidate', 'runtime'
+  'config', 'proxy', 'maxDuration', 'dynamic', 'revalidate', 'runtime'
 ])
 
 // Gerado pelo Supabase

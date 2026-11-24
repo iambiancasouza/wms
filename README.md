@@ -192,7 +192,7 @@ Os testes (`*.test.ts`, ao lado de cada módulo) cobrem as regras de `src/lib`: 
 
 ```text
 .
-├── middleware.ts              # Renova a sessão do Supabase nas áreas logadas
+├── proxy.ts                   # Renova a sessão do Supabase nas áreas logadas
 ├── next.config.mjs            # Cabeçalhos de segurança, cache do sw.js e imagens remotas
 ├── public/
 │   ├── sw.js                  # Service worker: cache, tela offline e push
