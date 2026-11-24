@@ -4,6 +4,7 @@ import {
   openProductsIfClosed,
   resumePausedProducts
 } from '@/services/product.service'
+import { clearHomeDataCache } from '@/lib/home-data-cache'
 import { format } from 'date-fns'
 
 function throwRoutineError(error: {
@@ -45,8 +46,12 @@ export async function createRoutine(
 
   if (error) throwRoutineError(error)
 
-  await openProductsIfClosed(supabase, products, routineDate)
-  await resumePausedProducts(supabase, products)
+  try {
+    await openProductsIfClosed(supabase, products, routineDate)
+    await resumePausedProducts(supabase, products)
+  } finally {
+    clearHomeDataCache(userId)
+  }
 }
 
 export async function updateRoutine(
@@ -69,8 +74,12 @@ export async function updateRoutine(
 
   if (error) throwRoutineError(error)
 
-  await openProductsIfClosed(supabase, products, routineDate)
-  await resumePausedProducts(supabase, products)
+  try {
+    await openProductsIfClosed(supabase, products, routineDate)
+    await resumePausedProducts(supabase, products)
+  } finally {
+    clearHomeDataCache()
+  }
 }
 
 export async function deleteRoutine(routineId: string) {
@@ -82,4 +91,6 @@ export async function deleteRoutine(routineId: string) {
     .eq('id', routineId)
 
   if (error) throwRoutineError(error)
+
+  clearHomeDataCache()
 }
