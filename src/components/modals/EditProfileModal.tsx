@@ -15,6 +15,7 @@ import {
   SKIN_TYPE_OPTIONS
 } from '@/lib/profile'
 import type { ProfileFormData } from '@/types/profile'
+import { formatDateKey } from '@/lib/date'
 
 interface Props {
   open: boolean
@@ -151,7 +152,7 @@ function EditProfileModalContent({
                     id="profile-birth"
                     type="date"
                     value={form.birthDate}
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={formatDateKey(new Date())}
                     onChange={event =>
                       setForm({ ...form, birthDate: event.target.value })
                     }

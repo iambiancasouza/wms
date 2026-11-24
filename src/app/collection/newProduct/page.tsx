@@ -21,6 +21,7 @@ import { StaticLeaves } from '@/components/layout/staticLeaves'
 import { createProduct } from '@/services/product.service'
 import { DEFAULT_PRODUCT_CATEGORY, PRODUCT_CATEGORIES } from '@/lib/category'
 import { parsePrice, maskPrice } from '@/lib/price'
+import { formatDateKey } from '@/lib/date'
 
 interface ProductFormData {
   name: string
@@ -328,8 +329,7 @@ export default function NewProductPage() {
                     ...formData,
                     status: 'open',
                     opened_at:
-                      formData.opened_at ||
-                      new Date().toISOString().split('T')[0]
+                      formData.opened_at || formatDateKey(new Date())
                   })
                 }
                 className={`flex-1 text-xs font-bold rounded-lg transition-all duration-200 ${formData.status === 'open' ? 'bg-white text-[#3a6b4d] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
