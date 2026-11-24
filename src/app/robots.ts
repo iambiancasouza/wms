@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         '/routines',
         '/profile',
         '/auth/callback',
+        '/auth/confirm',
         '/auth/reset-password'
       ]
     },

@@ -1,43 +1,22 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { RESET_PASSWORD_PATH } from '@/lib/auth'
+import { createRouteClient } from '@/lib/supabase/server'
+import { getSafeNextPath, RESET_PASSWORD_PATH } from '@/lib/auth'
 
+// Retorno do login com Google: troca o código pela sessão
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  const next = getSafeNextPath(searchParams.get('next'))
 
   if (code) {
-    const cookieStore = await cookies()
-    
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set(name: string, value: string, options: CookieOptions) {
-            cookieStore.set({ name, value, ...options })
-          },
-          remove(name: string, options: CookieOptions) {
-            cookieStore.set({ name, value: '', ...options })
-          },
-        },
-      }
-    )
-    
+    const supabase = await createRouteClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
-    
+
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`)
     }
   }
 
-  // Link de recuperação expirado ou já usado: a tela de nova senha explica e
-  // oferece pedir outro
   if (next === RESET_PASSWORD_PATH) {
     return NextResponse.redirect(`${origin}${RESET_PASSWORD_PATH}`)
   }
