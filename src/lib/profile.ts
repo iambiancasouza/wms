@@ -1,8 +1,20 @@
 import { differenceInYears } from 'date-fns'
 import { formatDateKey, parseDateKey } from '@/lib/date'
 
+// Limites do bucket avatars; a foto é comprimida antes, então quase nunca pesam
 export const AVATAR_MAX_SIZE = 5 * 1024 * 1024
-export const AVATAR_ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+export const AVATAR_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp'
+}
+export const AVATAR_ACCEPTED_TYPES = Object.keys(AVATAR_EXTENSIONS)
+
+// O avatar aparece com ~108 px; 800 px sobra até em telas de alta densidade
+export const AVATAR_MAX_DIMENSION = 800
+
+// Nomes que a foto já teve no Storage (antes, image/jpeg virava avatar.jpeg)
+export const AVATAR_FILE_NAMES = ['avatar.jpg', 'avatar.jpeg', 'avatar.png', 'avatar.webp']
 
 // Mesmas opções usadas no onboarding
 export const SKIN_TYPE_OPTIONS = [

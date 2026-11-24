@@ -4,8 +4,7 @@ import { useRef } from 'react'
 import Image from 'next/image'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Droplet, Loader2, Pencil, UserRound } from 'lucide-react'
-import { AVATAR_ACCEPTED_TYPES } from '@/lib/profile'
+import { Droplet, Loader2, Pencil, Upload } from 'lucide-react'
 import { GLASS_CHIP, GLASS_SURFACE } from '@/components/profile/glass'
 import { cn } from '@/lib/utils'
 
@@ -72,7 +71,7 @@ export function ProfileCard({
                 className="object-cover"
               />
             ) : (
-              <UserRound className="w-10 h-10 text-[#8ec5a0]" strokeWidth={1.4} />
+              <Upload className="w-9 h-9 text-[#8ec5a0]" strokeWidth={1.4} />
             )}
             {isUploadingAvatar && (
               <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
@@ -85,7 +84,7 @@ export function ProfileCard({
         <input
           ref={fileInputRef}
           type="file"
-          accept={AVATAR_ACCEPTED_TYPES.join(',')}
+          accept="image/*"
           className="hidden"
           onChange={event => {
             const file = event.target.files?.[0]

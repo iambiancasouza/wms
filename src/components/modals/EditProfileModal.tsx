@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { MultiSelect } from '@/components/ui/multi-select'
 import {
-  AVATAR_ACCEPTED_TYPES,
   capitalize,
   CONCERN_OPTIONS,
   SKIN_TYPE_OPTIONS
@@ -110,13 +109,10 @@ function EditProfileModalContent({
                   <Upload className="w-8 h-8 text-[#5a9e74] group-hover:scale-110 transition-transform" />
                 )}
               </button>
-              <span className="text-[11px] text-gray-400">
-                JPG, PNG ou WebP, até 5 MB
-              </span>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept={AVATAR_ACCEPTED_TYPES.join(',')}
+                accept="image/*"
                 className="hidden"
                 onChange={event => setAvatarFile(event.target.files?.[0] ?? null)}
               />
