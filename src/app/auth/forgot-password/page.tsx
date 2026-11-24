@@ -23,8 +23,8 @@ export default function ForgotPasswordPage() {
     setIsLoading(true)
 
     try {
-      // O link do e-mail passa pelo callback, que troca o código pela sessão,
-      // e de lá segue para a tela de nova senha
+      // Só usado se o modelo de e-mail do Supabase ainda tiver o link padrão;
+      // o modelo atual aponta para /auth/confirm
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${location.origin}/auth/callback?next=${RESET_PASSWORD_PATH}`
       })
