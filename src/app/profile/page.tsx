@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { showToast } from '@/providers/ToasterProvider'
 import { deleteAccount } from '@/services/account.service'
+import { AvatarError } from '@/services/profile.service'
 import { usePushNotifications, type PushStatus } from '@/hooks/usePushNotifications'
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences'
 import { useProfileStats } from '@/hooks/useProfileStats'
@@ -101,7 +102,7 @@ export default function ProfilePage() {
     } catch (error) {
       console.error('Erro ao enviar foto:', error)
       showToast.error(
-        error instanceof Error && error.message.includes('5 MB')
+        error instanceof AvatarError
           ? error.message
           : 'Não foi possível enviar a foto.'
       )
@@ -116,7 +117,11 @@ export default function ProfilePage() {
         showToast.success('Perfil atualizado!')
       } catch (error) {
         console.error('Erro ao salvar perfil:', error)
-        showToast.error('Não foi possível salvar o perfil.')
+        showToast.error(
+          error instanceof AvatarError
+            ? error.message
+            : 'Não foi possível salvar o perfil.'
+        )
       }
     },
     [save]

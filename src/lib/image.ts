@@ -2,7 +2,7 @@
 // (3–5 MB, ~4000 px) vira um JPEG de algumas centenas de KB, sem diferença
 // visível no app: o maior lugar onde uma foto aparece tem ~350 px de largura,
 // e 1600 px cobre até a tela cheia de um celular de alta densidade.
-const MAX_DIMENSION = 1600
+const DEFAULT_MAX_DIMENSION = 1600
 const JPEG_QUALITY = 0.85
 const OUTPUT_TYPE = 'image/jpeg'
 
@@ -14,14 +14,17 @@ function canvasToBlob(canvas: HTMLCanvasElement) {
 
 // Devolve a foto comprimida em JPEG ou, se não der para comprimir (formato
 // que o navegador não lê, ou resultado maior que o original), o próprio arquivo
-export async function compressImage(file: File): Promise<File> {
+export async function compressImage(
+  file: File,
+  maxDimension = DEFAULT_MAX_DIMENSION
+): Promise<File> {
   if (!file.type.startsWith('image/')) return file
 
   try {
     // 'from-image' aplica a rotação gravada pela câmera (EXIF), para a foto
     // não ficar deitada
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
-    const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
     const width = Math.round(bitmap.width * scale)
     const height = Math.round(bitmap.height * scale)
 

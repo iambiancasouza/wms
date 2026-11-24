@@ -4,10 +4,14 @@ import { getAverageDays } from '@/lib/finished'
 import {
   addDays,
   AVATAR_ACCEPTED_TYPES,
+  AVATAR_EXTENSIONS,
+  AVATAR_FILE_NAMES,
+  AVATAR_MAX_DIMENSION,
   AVATAR_MAX_SIZE,
   getCurrentStreak,
   getLongestStreak
 } from '@/lib/profile'
+import { compressImage } from '@/lib/image'
 import {
   countProductUses,
   type RoutineProductSnapshot
@@ -23,6 +27,9 @@ import type {
 } from '@/types/profile'
 
 const TOP_PRODUCTS_LIMIT = 10
+
+// Erro de validação da foto, com mensagem pronta para mostrar à pessoa
+export class AvatarError extends Error {}
 
 // Produtos que mais apareceram nas rotinas registradas.
 // Os dados atuais (nome, foto) vêm da coleção; se o produto já saiu dela,
@@ -218,23 +225,36 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   }
 }
 
-export async function uploadAvatar(userId: string, file: File) {
+export async function uploadAvatar(userId: string, originalFile: File) {
+  // Comprimida antes das checagens: uma foto grande da câmera vira um JPEG
+  // pequeno e passa a ser aceita
+  const file = await compressImage(originalFile, AVATAR_MAX_DIMENSION)
+
   if (!AVATAR_ACCEPTED_TYPES.includes(file.type)) {
-    throw new Error('Formato de imagem não suportado')
+    throw new AvatarError('Formato de imagem não suportado')
   }
   if (file.size > AVATAR_MAX_SIZE) {
-    throw new Error('A imagem deve ter até 5 MB')
+    throw new AvatarError('A imagem é grande demais')
   }
 
   const supabase = createClient()
-  const extension = file.type.split('/')[1]
-  const path = `${userId}/avatar.${extension}`
+  const fileName = `avatar.${AVATAR_EXTENSIONS[file.type]}`
+  const path = `${userId}/${fileName}`
 
   const { error } = await supabase.storage
     .from('avatars')
     .upload(path, file, { upsert: true, contentType: file.type })
 
   if (error) throw error
+
+  // Uma foto por pessoa: remove as de outra extensão (ex.: avatar.png antigo)
+  const leftovers = AVATAR_FILE_NAMES.filter(name => name !== fileName).map(
+    name => `${userId}/${name}`
+  )
+  const { error: cleanupError } = await supabase.storage
+    .from('avatars')
+    .remove(leftovers)
+  if (cleanupError) console.error('Erro ao apagar foto antiga:', cleanupError)
 
   const { data } = supabase.storage.from('avatars').getPublicUrl(path)
   // O parâmetro de versão evita que o navegador mostre a foto antiga do cache
