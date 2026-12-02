@@ -22,21 +22,35 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
 
 const CATEGORY_IDS = new Set<string>(PRODUCT_CATEGORIES.map(category => category.id))
 
-async function fetchJson(url: string, headers: Record<string, string>) {
+async function fetchJson(
+  source: CatalogSource,
+  url: string,
+  headers: Record<string, string>
+) {
   const response = await fetch(url, {
     headers,
     signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
     cache: 'no-store'
   })
-  // 404 é "não encontrado"; outros erros também só fazem tentar a próxima fonte
-  if (!response.ok) return null
-  return response.json()
+  if (response.ok) return response.json()
+
+  // 404 é "não encontrado". Os outros erros (token inválido, limite do plano,
+  // bloqueio) também fazem tentar a próxima fonte, mas ficam no log para não
+  // passarem por "produto não encontrado"
+  if (response.status !== 404) {
+    const detail = await response.text().catch(() => '')
+    console.warn(
+      `Catálogo: ${source} respondeu ${response.status} ${detail.slice(0, 200)}`
+    )
+  }
+  return null
 }
 
 async function lookupOpenBeautyFacts(barcode: string) {
   const fields =
     'product_name,product_name_pt,generic_name,brands,categories_tags,image_front_url,image_url'
   const body = await fetchJson(
+    'openbeautyfacts',
     `https://world.openbeautyfacts.org/api/v2/product/${barcode}.json?fields=${fields}`,
     // A base pede um User-Agent que identifique o app
     { 'User-Agent': 'WMS/1.0 (skincare tracker)' }
@@ -46,10 +60,14 @@ async function lookupOpenBeautyFacts(barcode: string) {
 
 // Só consulta se houver token configurado (plano gratuito do Cosmos)
 async function lookupCosmos(barcode: string) {
-  const token = process.env.COSMOS_TOKEN
-  if (!token) return null
+  const token = process.env.COSMOS_TOKEN?.trim()
+  if (!token) {
+    console.warn('Catálogo: COSMOS_TOKEN não configurado, Cosmos ignorado')
+    return null
+  }
 
   const body = await fetchJson(
+    'cosmos',
     `https://api.cosmos.bluesoft.com.br/gtins/${barcode}.json`,
     {
       'X-Cosmos-Token': token,
