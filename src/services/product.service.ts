@@ -43,13 +43,16 @@ async function uploadProductImage(userId: string, originalFile: File) {
     .publicUrl
 }
 
+// `image`: foto nova (File) ou a URL de uma foto que já está no Storage, como
+// a do catálogo do scanner
 export async function createProduct(
   userId: string,
   values: ProductFormValues,
-  imageFile?: File | null
+  image?: File | string | null
 ) {
   const supabase = createClient()
-  const imageUrl = imageFile ? await uploadProductImage(userId, imageFile) : ''
+  const imageUrl =
+    image instanceof File ? await uploadProductImage(userId, image) : (image ?? '')
 
   const { error } = await supabase
     .from('products')

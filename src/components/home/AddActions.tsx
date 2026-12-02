@@ -9,7 +9,8 @@ import { CtaSheen, HOME_CTA_CLASS } from '@/components/home/cta'
 const MotionLink = motion.create(Link)
 
 const ACTIONS = [
-  { href: '/collection/newProduct', label: 'Produto', fromX: 36 },
+  // Produto abre o scanner; de lá dá para cadastrar sem código
+  { href: '/collection/scan', label: 'Produto', fromX: 36 },
   { href: '/collection/newProcedure', label: 'Procedimento', fromX: -36 }
 ]
 

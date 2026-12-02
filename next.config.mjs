@@ -15,6 +15,10 @@ const supabaseHostname = getSupabaseHostname()
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Só vale no `next dev`: libera o app aberto por um túnel https (cloudflared
+  // ou encaminhamento de porta do VS Code), necessário para testar a câmera do
+  // scanner no celular
+  allowedDevOrigins: ['*.trycloudflare.com', '*.devtunnels.ms', '*.loca.lt'],
   async headers() {
     return [
       {

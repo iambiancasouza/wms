@@ -25,7 +25,8 @@ const PAGES_WITH_OWN_LEAVES = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/collection/newProduct',
-  '/collection/newProcedure'
+  '/collection/newProcedure',
+  '/collection/scan'
 ]
 
 function LayoutContent({ children }: { children: React.ReactNode }) {

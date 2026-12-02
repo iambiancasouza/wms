@@ -99,11 +99,12 @@ export function DesktopShell() {
         </aside>
 
         <div className="relative w-[430px] h-[min(860px,calc(100dvh-64px))] shrink-0 overflow-hidden rounded-[40px] border border-white/90 bg-[#f0f5ed] shadow-[0_0_0_8px_rgba(255,255,255,0.35),0_30px_80px_rgba(58,107,77,0.18)]">
+          {/* camera: o scanner de produtos roda dentro da moldura */}
           <iframe
             src={frameSrc}
             title="Where's my skincare"
             className="w-full h-full border-0"
-            allow="clipboard-write"
+            allow="clipboard-write; camera"
           />
         </div>
       </div>
