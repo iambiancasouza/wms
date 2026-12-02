@@ -83,7 +83,8 @@ function CollectionHeaderContent() {
   const isProcedures = pathname.includes('/collection/procedures')
   const isNewItem =
     pathname.includes('/collection/newProduct') ||
-    pathname.includes('/collection/newProcedure')
+    pathname.includes('/collection/newProcedure') ||
+    pathname.includes('/collection/scan')
 
   const filterParam = isProcedures ? PROCEDURE_STATUS_PARAM : 'category'
   const currentFilter = searchParams.get(filterParam) || 'all'

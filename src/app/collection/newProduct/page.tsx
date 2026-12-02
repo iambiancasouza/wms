@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState, useRef } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -19,9 +19,12 @@ import { showToast } from '@/providers/ToasterProvider'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
 import { createProduct } from '@/services/product.service'
+import { contributeToCatalog } from '@/services/catalog.service'
 import { DEFAULT_PRODUCT_CATEGORY, PRODUCT_CATEGORIES } from '@/lib/category'
 import { parsePrice, maskPrice } from '@/lib/price'
 import { formatDateKey } from '@/lib/date'
+import { isValidBarcode, normalizeBarcode } from '@/lib/catalog'
+import { clearPendingPhoto, peekPendingPhoto } from '@/lib/pending-photo'
 
 interface ProductFormData {
   name: string
@@ -36,19 +39,58 @@ interface ProductFormData {
   status: 'closed' | 'open'
 }
 
-export default function NewProductPage() {
+const CATEGORY_IDS = new Set<string>(PRODUCT_CATEGORIES.map(category => category.id))
+
+// Só aceita fotos do catálogo no Storage do próprio app (as únicas que o
+// next/image carrega); qualquer outro endereço na URL é ignorado
+function getCatalogImage(value: string | null) {
+  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!value || !storageUrl) return null
+  return value.startsWith(`${storageUrl}/storage/v1/object/public/catalog/`)
+    ? value
+    : null
+}
+
+// Vindo do scanner, a URL traz o código lido e o que já se sabe do produto
+function usePrefill() {
+  const searchParams = useSearchParams()
+  const barcode = normalizeBarcode(searchParams.get('barcode') ?? '')
+  const category = searchParams.get('category') ?? ''
+
+  return {
+    barcode: isValidBarcode(barcode) ? barcode : null,
+    name: searchParams.get('name') ?? '',
+    brand: searchParams.get('brand') ?? '',
+    category: CATEGORY_IDS.has(category) ? category : DEFAULT_PRODUCT_CATEGORY,
+    image: getCatalogImage(searchParams.get('image')),
+    // Foto tirada no scanner (modo rótulo ou galeria)
+    hasPhoto: searchParams.get('photo') === '1'
+  }
+}
+
+function NewProductForm() {
   const router = useRouter()
   const { user } = useAuth()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const prefill = usePrefill()
 
   const [isLoading, setIsLoading] = useState(false)
-  const [imageFile, setImageFile] = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState<string | null>('')
+  const [scannerPhoto] = useState(() =>
+    prefill.hasPhoto ? peekPendingPhoto() : null
+  )
+  const [imageFile, setImageFile] = useState<File | null>(scannerPhoto)
+  const [imagePreview, setImagePreview] = useState<string | null>(() =>
+    scannerPhoto ? URL.createObjectURL(scannerPhoto) : prefill.image
+  )
+
+  useEffect(() => {
+    clearPendingPhoto()
+  }, [])
 
   const [formData, setFormData] = useState<ProductFormData>({
-    name: '',
-    brand: '',
-    category: DEFAULT_PRODUCT_CATEGORY,
+    name: prefill.name,
+    brand: prefill.brand,
+    category: prefill.category,
     usage_frequency: 'both',
     quantity: 1,
     price: '',
@@ -91,10 +133,21 @@ export default function NewProductPage() {
           expiry_date: formData.expiry_date || null,
           paused_at: null,
           review: formData.review || null,
-          is_favorite: false
+          is_favorite: false,
+          barcode: prefill.barcode
         },
-        imageFile
+        imageFile ?? prefill.image
       )
+
+      // Código que nenhuma base conhecia: a próxima leitura já reconhece
+      if (prefill.barcode) {
+        void contributeToCatalog({
+          barcode: prefill.barcode,
+          name: formData.name,
+          brand: formData.brand,
+          category: formData.category
+        })
+      }
 
       showToast.success('Produto salvo!')
       router.push('/collection/products')
@@ -121,7 +174,14 @@ export default function NewProductPage() {
             <ChevronLeft className="w-6 h-6 text-[#3a6b4d]" />
           </Button>
         </Link>
-        <h1 className="text-xl font-bold text-[#3a6b4d]">Novo Produto</h1>
+        <div>
+          <h1 className="text-xl font-bold text-[#3a6b4d]">Novo Produto</h1>
+          {prefill.barcode && (
+            <p className="text-xs text-gray-500">
+              Código de barras {prefill.barcode}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="bg-white/80 backdrop-blur-md rounded-3xl p-6 shadow-lg border border-white/60 relative z-10">
@@ -420,5 +480,14 @@ export default function NewProductPage() {
         </form>
       </div>
     </div>
+  )
+}
+
+// useSearchParams precisa de Suspense para a página poder ser pré-renderizada
+export default function NewProductPage() {
+  return (
+    <Suspense>
+      <NewProductForm />
+    </Suspense>
   )
 }

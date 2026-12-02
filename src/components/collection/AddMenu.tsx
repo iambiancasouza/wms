@@ -13,7 +13,7 @@ const MotionLink = motion.create(Link)
 const OPTIONS = [
   {
     id: 'product',
-    href: '/collection/newProduct',
+    href: '/collection/scan',
     label: 'Produto',
     icon: Droplets
   },

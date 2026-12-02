@@ -161,8 +161,42 @@ export type Database = {
         }
         Relationships: []
       }
+      product_catalog: {
+        Row: {
+          barcode: string
+          brand: string | null
+          category: string | null
+          created_at: string
+          created_by: string | null
+          image_url: string | null
+          name: string
+          source: string
+        }
+        Insert: {
+          barcode: string
+          brand?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          image_url?: string | null
+          name: string
+          source: string
+        }
+        Update: {
+          barcode?: string
+          brand?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          image_url?: string | null
+          name?: string
+          source?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
+          barcode: string | null
           brand: string
           category: string
           created_at: string | null
@@ -181,6 +215,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          barcode?: string | null
           brand?: string
           category?: string
           created_at?: string | null
@@ -199,6 +234,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          barcode?: string | null
           brand?: string
           category?: string
           created_at?: string | null
