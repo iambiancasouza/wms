@@ -5,7 +5,7 @@ function getSupabaseHostname() {
     return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').hostname
   } catch {
     console.warn(
-      'NEXT_PUBLIC_SUPABASE_URL ausente ou inválida: fotos do Storage não serão otimizadas'
+      'NEXT_PUBLIC_SUPABASE_URL ausente ou inválida: fotos do Storage não serão liberadas'
     )
     return null
   }
@@ -55,6 +55,9 @@ const nextConfig = {
     ];
   },
   images: {
+    // Sem otimização da Vercel: o plano grátis estoura a cota e responde 402.
+    // As fotos já são comprimidas no upload, então vêm direto do Storage
+    unoptimized: true,
     // Só as fotos públicas do Storage do projeto (avatars e products)
     remotePatterns: supabaseHostname
       ? [
