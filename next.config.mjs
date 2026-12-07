@@ -58,7 +58,11 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self'",
+            // connect-src libera o Storage: o service worker busca e guarda as
+            // fotos dos produtos, e sem isso o navegador bloqueia (foto quebrada)
+            value: `default-src 'self'; script-src 'self'; connect-src 'self'${
+              supabaseHostname ? ` https://${supabaseHostname}` : ''
+            }`,
           },
         ],
       },

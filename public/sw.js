@@ -1,5 +1,5 @@
 // Troque a versão quando mudar a estratégia de cache: o activate apaga os antigos
-const VERSION = 'v2'
+const VERSION = 'v5'
 const STATIC_CACHE = `wms-static-${VERSION}`
 const IMAGE_CACHE = `wms-images-${VERSION}`
 const OFFLINE_URL = '/offline.html'
