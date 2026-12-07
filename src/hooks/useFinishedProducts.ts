@@ -6,13 +6,16 @@ import type { FinishedProduct } from '@/types/db'
 
 export function useFinishedProducts() {
   const { user, isLoading: authLoading } = useAuth()
+  // O id, e não o objeto user: o Supabase entrega um user novo a cada evento
+  // de login (ex.: renovação do token), o que recarregaria tudo à toa
+  const userId = user?.id
   const [items, setItems] = useState<FinishedProduct[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [rebuying, setRebuying] = useState<FinishedProduct | null>(null)
   const [isSavingRebuy, setIsSavingRebuy] = useState(false)
 
   const load = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setItems([])
       setIsLoading(false)
       return
@@ -20,14 +23,14 @@ export function useFinishedProducts() {
 
     try {
       setIsLoading(true)
-      setItems(await getFinishedProducts(user.id))
+      setItems(await getFinishedProducts(userId))
     } catch (error) {
       console.error('Erro ao carregar produtos terminados:', error)
       showToast.error('Não foi possível carregar seus terminados.')
     } finally {
       setIsLoading(false)
     }
-  }, [user])
+  }, [userId])
 
   useEffect(() => {
     if (authLoading) return
