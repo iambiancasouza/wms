@@ -1,5 +1,5 @@
 // TROCAR A VERSÃO qndo mudar a estratégia de cache: o activate apaga os antigos
-const VERSION = 'v3'
+const VERSION = 'v4'
 const STATIC_CACHE = `wms-static-${VERSION}`
 const IMAGE_CACHE = `wms-images-${VERSION}`
 const OFFLINE_URL = '/offline.html'
@@ -64,23 +64,37 @@ async function trimCache(cacheName, limit) {
   await Promise.all(keys.slice(0, Math.max(0, keys.length - limit)).map(key => cache.delete(key)))
 }
 
-// Fotos dos produtos (otimizadas pelo Next): mostra a guardada na hora e
-// atualiza em segundo plano para a próxima vez
+// Fotos públicas do Supabase Storage (produtos e avatar): o nome de cada foto
+// muda quando ela é trocada, então a guardada pode aparecer na hora
+function isStorageImage(url) {
+  return url.pathname.startsWith('/storage/v1/object/public/')
+}
+
+// Mostra a foto guardada na hora e atualiza em segundo plano para a próxima vez.
+// O <img> pede a foto em modo no-cors, que devolve uma resposta opaca (o Chrome
+// conta cada uma como vários MB na cota); buscando em modo cors, o Storage
+// responde normalmente e a resposta guardada ocupa só o tamanho da foto
 async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(IMAGE_CACHE)
-  const cached = await cache.match(request)
+  const cached = await cache.match(request.url)
 
-  const network = fetch(request)
+  const network = fetch(request.url, { mode: 'cors', credentials: 'omit' })
     .then(response => {
       if (response.ok) {
-        cache.put(request, response.clone())
+        cache.put(request.url, response.clone())
         event.waitUntil(trimCache(IMAGE_CACHE, IMAGE_CACHE_LIMIT))
       }
       return response
     })
-    .catch(() => cached || Response.error())
+    // Se o modo cors falhar, a foto antiga ou o pedido original do <img>
+    // garantem que o card não fica sem imagem
+    .catch(() => cached || fetch(request))
 
-  return cached || network
+  if (cached) {
+    event.waitUntil(network)
+    return cached
+  }
+  return network
 }
 
 // Páginas: sempre da internet, para nunca mostrar versão antiga. Sem conexão,
@@ -98,16 +112,15 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || isLocalhost) return
 
   const url = new URL(request.url)
-  // Dados do Supabase e outros sites ficam de fora: sempre direto da internet
-  if (url.origin !== self.location.origin) return
 
-  if (request.mode === 'navigate') {
-    event.respondWith(networkFirstPage(request))
+  if (url.origin !== self.location.origin) {
+    if (isStorageImage(url)) event.respondWith(staleWhileRevalidate(request, event))
+    // Dados do Supabase e outros sites ficam de fora: sempre direto da internet
     return
   }
 
-  if (url.pathname === '/_next/image') {
-    event.respondWith(staleWhileRevalidate(request, event))
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstPage(request))
     return
   }
 

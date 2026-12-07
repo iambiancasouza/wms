@@ -21,8 +21,7 @@ export function RoutineTimeline({
   const { todayKey } = useTodayLocal()
   const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll({
     itemCount: groupedRoutines.length,
-    pageSize: 3,
-    enabled: true
+    pageSize: 3
   })
 
   const visibleGroups = groupedRoutines.slice(0, visibleCount)
