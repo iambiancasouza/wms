@@ -8,7 +8,7 @@ import { CtaSheen, HOME_CTA_CLASS } from '@/components/home/cta'
 import { AddActions } from '@/components/home/AddActions'
 
 const CTA_SIZE =
-  'h-12 px-7 text-[14px] font-bold uppercase tracking-[0.16em] md:h-14 md:px-9 md:text-sm'
+  'h-[52px] px-7 text-[14px] font-bold uppercase tracking-[0.16em] md:h-14 md:px-9 md:text-sm'
 
 export function Hero() {
   const { isLoggedIn } = useAuth()
@@ -38,7 +38,7 @@ export function Hero() {
                 O seu autocuidado em um só lugar
               </p>
 
-              <div className="pt-2 w-full flex justify-center">
+              <div className="pt-2 w-full min-w-[min(20rem,calc(100vw-3rem))] flex justify-center">
                 {isLoggedIn ? (
                   <AddActions sizeClassName={CTA_SIZE} />
                 ) : (

@@ -1,30 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface UseInfiniteScrollOptions {
   itemCount: number
   pageSize: number
-  enabled?: boolean
 }
 
 export function useInfiniteScroll({
   itemCount,
-  pageSize,
-  enabled = true
+  pageSize
 }: UseInfiniteScrollOptions) {
   const [visibleCount, setVisibleCount] = useState(pageSize)
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
+  // Callback ref em estado: se o sentinela desmontar e remontar (ex.: skeleton
+  // durante um refetch), o observer é recriado no novo elemento.
+  const [target, setTarget] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    if (!enabled || visibleCount >= itemCount) return
-
-    const target = loadMoreRef.current
-    if (!target) return
+    if (!target || visibleCount >= itemCount) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry) return
-
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           setVisibleCount(current => Math.min(current + pageSize, itemCount))
         }
       },
@@ -37,11 +32,11 @@ export function useInfiniteScroll({
     observer.observe(target)
 
     return () => observer.disconnect()
-  }, [enabled, itemCount, pageSize, visibleCount])
+  }, [target, itemCount, pageSize, visibleCount])
 
   return {
     visibleCount,
-    loadMoreRef,
+    loadMoreRef: setTarget,
     hasMore: visibleCount < itemCount
   }
 }

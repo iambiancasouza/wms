@@ -84,9 +84,10 @@ export default function LoginPage() {
 
       {/* Camada que rola: o card fica centralizado quando cabe e rola quando a tela é baixa */}
       <div className="relative z-10 h-full overflow-y-auto">
-      <div className="min-h-full flex flex-col items-center justify-center px-4 pt-6 pb-28">
+      {/* Card centralizado (my-auto) e copyright no fim, logo acima da navbar (~76px) */}
+      <div className="min-h-full flex flex-col items-center px-4 pt-6 pb-[88px]">
 
-      <div className="relative z-10 w-full max-w-[400px] bg-white/30 backdrop-blur-2xl border border-white/60 rounded-[32px] p-6 sm:p-8 shadow-[0_10px_40px_rgba(0,0,0,0.1)] ring-1 ring-inset ring-white/50 animate-in fade-in zoom-in-95 duration-500">
+      <div className="relative z-10 my-auto w-full max-w-[400px] bg-white/30 backdrop-blur-2xl border border-white/60 rounded-[32px] p-6 sm:p-8 shadow-[0_10px_40px_rgba(0,0,0,0.1)] ring-1 ring-inset ring-white/50 animate-in fade-in zoom-in-95 duration-500">
         
         <div className="relative w-full mb-8 flex flex-col items-center">
           <Link 

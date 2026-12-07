@@ -62,7 +62,7 @@ export function RoutineDashboard({
 
         <div className="relative rounded-[20px] p-4 md:p-5 border-white/70 shadow-xl shadow-[#3a6b4d]/10 overflow-hidden isolate">
           <Image
-            src="/img.png"
+            src="/img.webp"
             alt="Centella Asiatica Background"
             fill
             className="object-cover opacity-[0.70]  pointer-events-none"
