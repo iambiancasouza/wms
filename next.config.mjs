@@ -18,7 +18,13 @@ const nextConfig = {
   // Só vale no `next dev`: libera o app aberto por um túnel https (cloudflared
   // ou encaminhamento de porta do VS Code), necessário para testar a câmera do
   // scanner no celular
-  allowedDevOrigins: ['*.trycloudflare.com', '*.devtunnels.ms', '*.loca.lt'],
+  // DEV_LAN_HOST vem do `npm run dev:https` (IP da rede local, ex.: 192.168.0.3)
+  allowedDevOrigins: [
+    '*.trycloudflare.com',
+    '*.devtunnels.ms',
+    '*.loca.lt',
+    ...(process.env.DEV_LAN_HOST ? [process.env.DEV_LAN_HOST] : []),
+  ],
   async headers() {
     return [
       {

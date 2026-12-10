@@ -108,6 +108,26 @@ body,
     }
   }
 
+  /* Linha de leitura descendo pela foto enquanto a IA lê a embalagem */
+  @keyframes scan-sweep {
+    0% {
+      top: 0%;
+      opacity: 0;
+    }
+    10%,
+    90% {
+      opacity: 1;
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  .animate-scan-sweep {
+    animation: scan-sweep 2.2s ease-in-out infinite;
+  }
+
   .animate-fall {
     animation-name: fall;
     animation-timing-function: linear;
