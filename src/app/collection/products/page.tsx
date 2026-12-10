@@ -82,7 +82,7 @@ function ProductsGrid({
           rotinas.
         </p>
         <Link
-          href="/collection/newProduct"
+          href="/collection/scan"
           className={cn(buttonVariants({ variant: 'primary' }), 'h-11 px-8 gap-2')}
         >
           <Plus className="w-4 h-4" />
@@ -105,7 +105,7 @@ function ProductsGrid({
           />
         ))}
 
-        <Link href="/collection/newProduct" className="w-full aspect-[3/4]">
+        <Link href="/collection/scan" className="w-full aspect-[3/4]">
           <div className="group w-full h-full rounded-2xl border-2 border-dashed border-gray-300 hover:border-[#3a6b4d] bg-white/50 transition-all duration-300 flex flex-col items-center justify-center gap-2 cursor-pointer">
             <div className="h-12 w-12 rounded-full bg-gray-200 group-hover:bg-[#3a6b4d]/10 flex items-center justify-center transition-colors">
               <Plus className="h-6 w-6 text-gray-400 group-hover:text-[#3a6b4d]" />

@@ -7,14 +7,19 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Sparkles, Upload, Loader2, ChevronLeft, Calendar } from 'lucide-react'
 import {
-  Upload,
-  Loader2,
-  ChevronLeft,
-  Calendar,
-  Sun,
-  Moon
-} from 'lucide-react'
+  CoverHeader,
+  FieldLabel,
+  FIELD_CLASS,
+  FORM_CARD_CLASS,
+  SELECT_CLASS,
+  SourceHeader,
+  StatusToggle,
+  UsagePicker,
+  type ProductStatus,
+  type UsageFrequency
+} from '@/components/collection/ProductFormFields'
 import { showToast } from '@/providers/ToasterProvider'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { StaticLeaves } from '@/components/layout/staticLeaves'
@@ -30,13 +35,13 @@ interface ProductFormData {
   name: string
   brand: string
   category: string
-  usage_frequency: 'am' | 'pm' | 'both'
+  usage_frequency: UsageFrequency
   quantity: number | ''
   price: string
   opened_at: string
   expiry_date: string
   review: string
-  status: 'closed' | 'open'
+  status: ProductStatus
 }
 
 const CATEGORY_IDS = new Set<string>(PRODUCT_CATEGORIES.map(category => category.id))
@@ -63,8 +68,10 @@ function usePrefill() {
     brand: searchParams.get('brand') ?? '',
     category: CATEGORY_IDS.has(category) ? category : DEFAULT_PRODUCT_CATEGORY,
     image: getCatalogImage(searchParams.get('image')),
-    // Foto tirada no scanner (modo rótulo ou galeria)
-    hasPhoto: searchParams.get('photo') === '1'
+    // Foto tirada no scanner (câmera ou galeria)
+    hasPhoto: searchParams.get('photo') === '1',
+    // Nome, marca e categoria lidos da foto pela IA: a pessoa confere
+    fromAi: searchParams.get('ai') === '1'
   }
 }
 
@@ -99,10 +106,6 @@ function NewProductForm() {
     review: '',
     status: 'closed'
   })
-
-  const usageOptions = ['am', 'both', 'pm']
-  const activeIndex = usageOptions.indexOf(formData.usage_frequency)
-  const translateX = activeIndex * 56
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -164,58 +167,68 @@ function NewProductForm() {
     <div className="container mx-auto px-4 py-3 max-w-lg relative">
       <StaticLeaves />
 
-      <div className="flex items-center gap-2 mb-6 relative z-10">
-        <Link href="/collection/products">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full hover:bg-white/50 -ml-2"
-          >
-            <ChevronLeft className="w-6 h-6 text-[#3a6b4d]" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold text-[#3a6b4d]">Novo Produto</h1>
-          {prefill.barcode && (
-            <p className="text-xs text-gray-500">
-              Código de barras {prefill.barcode}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="bg-white/80 backdrop-blur-md rounded-3xl p-6 shadow-lg border border-white/60 relative z-10">
-        <form onSubmit={handleSave} className="space-y-6">
-          <div className="flex justify-center">
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              className="relative w-28 h-28 rounded-3xl border-2 border-dashed border-[#8ec5a0] bg-[#f9fbf8] flex flex-col items-center justify-center cursor-pointer overflow-hidden hover:opacity-80 active:scale-95 transition-all shadow-sm group"
+      {prefill.fromAi ? (
+        <SourceHeader icon={Sparkles}>Lido pela IA: confira</SourceHeader>
+      ) : (
+        <div className="flex items-center gap-2 mb-6 relative z-10">
+          <Link href="/collection/products">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full hover:bg-white/50 -ml-2"
             >
-              {imagePreview ? (
-                <Image
-                  src={imagePreview}
-                  alt="Preview"
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                <Upload className="w-8 h-8 text-[#5a9e74] mb-1 group-hover:scale-110 transition-transform" />
-              )}
-            </div>
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleImageChange}
-              accept="image/*"
-              className="hidden"
-            />
+              <ChevronLeft className="w-6 h-6 text-[#3a6b4d]" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-xl font-bold text-[#3a6b4d]">Novo Produto</h1>
+            {prefill.barcode && (
+              <p className="text-xs text-gray-500">
+                Código de barras {prefill.barcode}
+              </p>
+            )}
           </div>
+        </div>
+      )}
+
+      <div className={FORM_CARD_CLASS}>
+        <form onSubmit={handleSave} className="space-y-6">
+          {prefill.fromAi && imagePreview ? (
+            <CoverHeader
+              imageUrl={imagePreview}
+              onPickPhotoAction={() => fileInputRef.current?.click()}
+              text="A capa que você escolheu. Toque na câmera para trocar."
+            />
+          ) : (
+            <div className="flex justify-center">
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="relative w-28 h-28 rounded-3xl border-2 border-dashed border-[#8ec5a0] bg-[#f9fbf8] flex flex-col items-center justify-center cursor-pointer overflow-hidden hover:opacity-80 active:scale-95 transition-all shadow-sm group"
+              >
+                {imagePreview ? (
+                  <Image
+                    src={imagePreview}
+                    alt="Preview"
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <Upload className="w-8 h-8 text-[#5a9e74] mb-1 group-hover:scale-110 transition-transform" />
+                )}
+              </div>
+            </div>
+          )}
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleImageChange}
+            accept="image/*"
+            className="hidden"
+          />
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
-                Nome
-              </Label>
+              <FieldLabel>Nome</FieldLabel>
               <Input
                 value={formData.name}
                 onChange={e =>
@@ -223,13 +236,11 @@ function NewProductForm() {
                 }
                 required
                 placeholder="Ex: Gel de Limpeza"
-                className="rounded-xl border-gray-200 bg-gray-50/50 h-11 text-sm w-full focus-visible:ring-[#3a6b4d]"
+                className={FIELD_CLASS}
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
-                Marca
-              </Label>
+              <FieldLabel>Marca</FieldLabel>
               <Input
                 value={formData.brand}
                 onChange={e =>
@@ -237,93 +248,39 @@ function NewProductForm() {
                 }
                 required
                 placeholder="Ex: CeraVe"
-                className="rounded-xl border-gray-200 bg-gray-50/50 h-11 text-sm w-full focus-visible:ring-[#3a6b4d]"
+                className={FIELD_CLASS}
               />
             </div>
           </div>
 
-          <div className="flex gap-4 items-start">
+          <div className="flex gap-4 items-end">
             <div className="space-y-1 flex-[1.5]">
-              <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1">
-                Categoria
-              </Label>
-              <div className="relative">
-                <select
-                  className="flex h-12 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm focus:ring-2 focus:ring-[#3a6b4d] outline-none appearance-none text-gray-600"
-                  value={formData.category}
-                  onChange={e =>
-                    setFormData({ ...formData, category: e.target.value })
-                  }
-                >
-                  {PRODUCT_CATEGORIES.map(category => (
-                    <option key={category.id} value={category.id}>
-                      {category.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <FieldLabel>Categoria</FieldLabel>
+              <select
+                className={SELECT_CLASS}
+                value={formData.category}
+                onChange={e =>
+                  setFormData({ ...formData, category: e.target.value })
+                }
+              >
+                {PRODUCT_CATEGORIES.map(category => (
+                  <option key={category.id} value={category.id}>
+                    {category.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1 flex-1 min-w-fit">
               <Label className="text-[#3a6b4d] text-xs font-semibold uppercase pl-1 text-center block mb-1">
                 Uso
               </Label>
-              <div className="relative flex h-12 items-center justify-start gap-3 isolate">
-                <div
-                  className="absolute top-0.5 left-0 w-11 h-11 rounded-full bg-[#3a6b4d]/10 border border-[#3a6b4d]/30 backdrop-blur-md shadow-[0_0_15px_rgba(58,107,77,0.2)] z-0 transition-transform duration-500 ease-spring"
-                  style={{ transform: `translateX(${translateX}px)` }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/60 to-transparent rounded-full opacity-80" />
-                </div>
-
-                {[
-                  {
-                    id: 'am',
-                    label: 'Manhã',
-                    icon: <Sun className="w-5 h-5" />
-                  },
-                  {
-                    id: 'both',
-                    label: 'Ambos',
-                    icon: (
-                      <div className="flex -space-x-1">
-                        <Sun className="w-4 h-4" />
-                        <Moon className="w-4 h-4" />
-                      </div>
-                    )
-                  },
-                  {
-                    id: 'pm',
-                    label: 'Noite',
-                    icon: <Moon className="w-5 h-5" />
-                  }
-                ].map(item => {
-                  const isActive = formData.usage_frequency === item.id
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        setFormData({
-                          ...formData,
-                          usage_frequency: item.id as 'am' | 'pm' | 'both'
-                        })
-                      }
-                      title={item.label}
-                      className="relative w-11 h-11 rounded-full flex items-center justify-center z-10 transition-transform active:scale-90"
-                    >
-                      {!isActive && (
-                        <div className="absolute inset-0 rounded-full border border-white/40 bg-white/20 -z-10" />
-                      )}
-                      <div
-                        className={`transition-colors duration-300 ${isActive ? 'text-[#3a6b4d] scale-110' : 'text-gray-400 hover:text-gray-600'}`}
-                      >
-                        {item.icon}
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
+              <UsagePicker
+                value={formData.usage_frequency}
+                onChangeAction={usage_frequency =>
+                  setFormData({ ...formData, usage_frequency })
+                }
+              />
             </div>
           </div>
 
@@ -374,29 +331,19 @@ function NewProductForm() {
             <Label className="text-[#3a6b4d] text-xs font-semibold uppercase tracking-wider pl-1">
               Estado Inicial
             </Label>
-            <div className="flex p-1 bg-gray-100/80 rounded-xl border border-gray-200/50 relative w-full h-12">
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, status: 'closed' })}
-                className={`flex-1 text-xs font-bold rounded-lg transition-all duration-200 ${formData.status === 'closed' ? 'bg-white text-[#3a6b4d] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-              >
-                Fechado
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData({
-                    ...formData,
-                    status: 'open',
-                    opened_at:
-                      formData.opened_at || formatDateKey(new Date())
-                  })
-                }
-                className={`flex-1 text-xs font-bold rounded-lg transition-all duration-200 ${formData.status === 'open' ? 'bg-white text-[#3a6b4d] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-              >
-                Em Uso
-              </button>
-            </div>
+            <StatusToggle
+              value={formData.status}
+              onChangeAction={status =>
+                setFormData({
+                  ...formData,
+                  status,
+                  opened_at:
+                    status === 'open'
+                      ? formData.opened_at || formatDateKey(new Date())
+                      : formData.opened_at
+                })
+              }
+            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

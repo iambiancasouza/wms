@@ -3,9 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  Barcode,
+  Camera,
   Image as ImageIcon,
+  Keyboard,
   Loader2,
   PencilLine,
+  Sparkles,
   X,
   Zap,
   ZapOff
@@ -16,29 +20,59 @@ import {
   type ScanResultValues
 } from '@/components/scanner/ScanResultSheet'
 import {
+  ReadingScreen,
+  type ReadingFailure,
+  type ReadingStep
+} from '@/components/scanner/ReadingScreen'
+import { CoverChoice } from '@/components/scanner/CoverChoice'
+import {
+  DARK_GLASS,
+  DARK_GLASS_BUTTON,
+  DARK_GLASS_PANEL,
+  GREEN_ORB
+} from '@/components/scanner/glass'
+import {
   captureVideoFrame,
   useBarcodeScanner,
   type ScannerStatus
 } from '@/hooks/useBarcodeScanner'
 import { useAuth } from '@/providers/UserAuthProvider'
 import { showToast } from '@/providers/ToasterProvider'
-import { contributeToCatalog, lookupBarcode } from '@/services/catalog.service'
+import {
+  contributeToCatalog,
+  findWebPhoto,
+  lookupBarcode,
+  recognizeProductPhoto,
+  RecognitionLimitError,
+  segmentProductPhoto
+} from '@/services/catalog.service'
 import { createProduct } from '@/services/product.service'
 import { isValidBarcode, normalizeBarcode } from '@/lib/catalog'
 import { formatDateKey, getTodayLocal } from '@/lib/date'
+import { compressImage, cropImage, cutOutImage } from '@/lib/image'
+import { setPendingPhoto } from '@/lib/pending-photo'
+import {
+  getCropRect,
+  getCutoutRect,
+  type ProductBox,
+  type RecognizedProduct
+} from '@/lib/product-recognition'
 import { cn } from '@/lib/utils'
 
 type Mode = 'barcode' | 'label'
-type Phase = 'scanning' | 'looking' | 'found'
+type Phase = 'scanning' | 'looking' | 'found' | 'reading' | 'choosing'
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'barcode', label: 'Código de barras' },
-  { id: 'label', label: 'Foto do rótulo' }
+// Foto enviada para a IA: o suficiente para ler o rótulo, sem pesar no envio
+const RECOGNITION_MAX_DIMENSION = 1024
+
+const MODES: { id: Mode; label: string; icon: typeof Barcode }[] = [
+  { id: 'barcode', label: 'Código', icon: Barcode },
+  { id: 'label', label: 'Foto com IA', icon: Sparkles }
 ]
 
 const HINTS: Record<Mode, string> = {
-  barcode: 'Aponte para o código de barras.\nA leitura é automática.',
-  label: 'Enquadre a frente do produto.\nA foto vira a capa do produto.'
+  barcode: 'Aponte para o código de barras. A leitura é automática.',
+  label: 'Enquadre a frente da embalagem. A IA lê marca e nome.'
 }
 
 const STATUS_MESSAGES: Partial<Record<ScannerStatus, string>> = {
@@ -46,12 +80,12 @@ const STATUS_MESSAGES: Partial<Record<ScannerStatus, string>> = {
   insecure:
     'A câmera só funciona em páginas seguras (https). No celular, abra o app pelo endereço https.',
   denied:
-    'Sem acesso à câmera. Libere a permissão nas configurações do navegador, ou digite o código.',
-  unsupported: 'Este navegador não consegue usar a câmera aqui. Digite o código.',
-  error: 'Não foi possível abrir a câmera. Digite o código.'
+    'Sem acesso à câmera. Libere a permissão nas configurações do navegador, ou use a galeria.',
+  unsupported: 'Este navegador não consegue usar a câmera aqui. Use a galeria.',
+  error: 'Não foi possível abrir a câmera. Use a galeria.'
 }
 
-// Rascunho vazio: código desconhecido ou foto do rótulo
+// Rascunho vazio: código desconhecido ou cadastro à mão
 const EMPTY_DRAFT: ScanDraft = {
   barcode: null,
   found: false,
@@ -62,24 +96,39 @@ const EMPTY_DRAFT: ScanDraft = {
   photo: null
 }
 
-const ROUND_BUTTON =
-  'w-11 h-11 rounded-full flex items-center justify-center text-white bg-white/15 border border-white/25 backdrop-blur-md active:scale-95 transition-transform'
-const PILL =
-  'h-11 px-[18px] rounded-full inline-flex items-center gap-2 text-sm font-medium text-white bg-white/15 border border-white/25 backdrop-blur-md active:scale-95 transition-transform'
-const CORNER = 'absolute w-10 h-10 border-[#8ec5a0]'
+// Foto em leitura pela IA e o que já se sabe dela
+interface Reading {
+  photo: File
+  url: string
+  step: ReadingStep
+  box: ProductBox | null
+  failure: ReadingFailure | null
+  product: RecognizedProduct | null
+  cover: File | null
+  webPhoto: File | null
+}
 
-// Tela cheia sobre a câmera: lê o código de barras sozinha ou tira a foto do
-// rótulo. Fica acima do cabeçalho e da barra de navegação (camada 101) e
-// abaixo dos modais (105+)
+const CORNER = 'absolute w-[34px] h-[34px] border-white'
+const DOCK_ACTION =
+  'flex flex-col items-center gap-1.5 min-w-16 text-xs font-medium text-[#e9f2ec] active:scale-95 transition-transform'
+const DOCK_ICON =
+  'w-11 h-11 rounded-[14px] flex items-center justify-center bg-white/[0.14] border border-white/30'
+
+// Tela cheia sobre a câmera: lê o código de barras sozinha ou tira a foto da
+// embalagem para a IA ler. Fica acima do cabeçalho e da barra de navegação
+// (camada 101) e abaixo dos modais (105+)
 export default function ScanProductPage() {
   const router = useRouter()
   const { user } = useAuth()
   const videoRef = useRef<HTMLVideoElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
+  // Cada leitura ganha um número; respostas de uma leitura cancelada são ignoradas
+  const readingIdRef = useRef(0)
 
-  const [mode, setMode] = useState<Mode>('barcode')
+  const [mode, setMode] = useState<Mode>('label')
   const [phase, setPhase] = useState<Phase>('scanning')
   const [draft, setDraft] = useState<ScanDraft | null>(null)
+  const [reading, setReading] = useState<Reading | null>(null)
   const [isTyping, setIsTyping] = useState(false)
   const [typedCode, setTypedCode] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -92,36 +141,33 @@ export default function ScanProductPage() {
     }
   }, [])
 
-  const handleBarcode = useCallback(
-    async (barcode: string) => {
-      setIsTyping(false)
-      setPhase('looking')
-      try {
-        const found = await lookupBarcode(barcode)
-        // Ninguém conhece o código: a pessoa preenche nome e marca no mesmo
-        // cartão, e o código passa a ser reconhecido na próxima leitura
-        setDraft(
-          found
-            ? {
-                ...EMPTY_DRAFT,
-                barcode,
-                found: true,
-                name: found.name,
-                brand: found.brand ?? '',
-                category: found.category,
-                imageUrl: found.imageUrl
-              }
-            : { ...EMPTY_DRAFT, barcode }
-        )
-        setPhase('found')
-      } catch (error) {
-        console.error(error)
-        showToast.error('Erro ao buscar o produto. Tente de novo')
-        setPhase('scanning')
-      }
-    },
-    []
-  )
+  const handleBarcode = useCallback(async (barcode: string) => {
+    setIsTyping(false)
+    setPhase('looking')
+    try {
+      const found = await lookupBarcode(barcode)
+      // Ninguém conhece o código: a pessoa preenche nome e marca no mesmo
+      // cartão, e o código passa a ser reconhecido na próxima leitura
+      setDraft(
+        found
+          ? {
+              ...EMPTY_DRAFT,
+              barcode,
+              found: true,
+              name: found.name,
+              brand: found.brand ?? '',
+              category: found.category,
+              imageUrl: found.imageUrl
+            }
+          : { ...EMPTY_DRAFT, barcode }
+      )
+      setPhase('found')
+    } catch (error) {
+      console.error(error)
+      showToast.error('Erro ao buscar o produto. Tente de novo')
+      setPhase('scanning')
+    }
+  }, [])
 
   const { status, hasTorch, isTorchOn, toggleTorch } = useBarcodeScanner(videoRef, {
     enabled: phase === 'scanning',
@@ -146,9 +192,80 @@ export default function ScanProductPage() {
     else router.push('/collection/products')
   }
 
-  const showPhotoDraft = (photo: File) => {
-    setDraft({ ...EMPTY_DRAFT, photo })
-    setPhase('found')
+  // Formulário de cadastro com a capa e, se a IA leu, o resto já preenchido
+  const openForm = (photo: File, product: RecognizedProduct | null) => {
+    setPendingPhoto(photo)
+    const params = new URLSearchParams({ photo: '1' })
+    if (product) {
+      params.set('ai', '1')
+      params.set('name', product.name)
+      if (product.brand) params.set('brand', product.brand)
+      if (product.category) params.set('category', product.category)
+    }
+    router.push(`/collection/newProduct?${params.toString()}`)
+  }
+
+  const updateReading = (id: number, changes: Partial<Reading>) => {
+    if (id !== readingIdRef.current) return
+    setReading(current => (current ? { ...current, ...changes } : current))
+  }
+
+  const startReading = async (photo: File) => {
+    const id = ++readingIdRef.current
+    setReading({
+      photo,
+      url: URL.createObjectURL(photo),
+      step: 'reading',
+      box: null,
+      failure: null,
+      product: null,
+      cover: null,
+      webPhoto: null
+    })
+    setPhase('reading')
+
+    try {
+      const upload = await compressImage(photo, RECOGNITION_MAX_DIMENSION)
+      // O contorno da embalagem demora mais que a leitura: começa junto
+      const outlinePromise = segmentProductPhoto(upload)
+      const product = await recognizeProductPhoto(upload)
+      if (id !== readingIdRef.current) return
+      if (!product) {
+        updateReading(id, { failure: 'unreadable' })
+        return
+      }
+
+      updateReading(id, { step: 'searching', box: product.box, product })
+      const [outline, webPhoto] = await Promise.all([
+        outlinePromise,
+        findWebPhoto(upload, product.name, product.brand)
+      ])
+      // Sem contorno, a capa é o quadrado em volta do produto
+      const box = product.box
+      const cover = outline
+        ? await cutOutImage(photo, outline, (width, height) =>
+            getCutoutRect(outline, width, height)
+          )
+        : box
+          ? await cropImage(photo, (width, height) => getCropRect(box, width, height))
+          : photo
+      if (id !== readingIdRef.current) return
+
+      updateReading(id, { cover, webPhoto })
+      setPhase('choosing')
+    } catch (error) {
+      if (id !== readingIdRef.current) return
+      console.error(error)
+      updateReading(id, {
+        failure: error instanceof RecognitionLimitError ? 'limit' : 'error'
+      })
+    }
+  }
+
+  const cancelReading = () => {
+    readingIdRef.current++
+    setReading(null)
+    setPhase('scanning')
   }
 
   const handleShutter = async () => {
@@ -158,13 +275,13 @@ export default function ScanProductPage() {
       showToast.error('Não foi possível tirar a foto')
       return
     }
-    showPhotoDraft(photo)
+    void startReading(photo)
   }
 
   const handleGalleryPhoto = (event: React.ChangeEvent<HTMLInputElement>) => {
     const photo = event.target.files?.[0]
     event.target.value = ''
-    if (photo) showPhotoDraft(photo)
+    if (photo) void startReading(photo)
   }
 
   const handleTypedCode = (event: React.FormEvent) => {
@@ -236,41 +353,36 @@ export default function ScanProductPage() {
     }
   }
 
+  const isLabelMode = mode === 'label'
+
   return (
-    <div className="fixed inset-0 z-[101] overflow-hidden text-white font-sans bg-[radial-gradient(ellipse_at_50%_40%,#3b4a40_0%,#1a261e_55%,#0f1712_100%)]">
+    <div className="fixed inset-0 z-[101] overflow-hidden text-white font-sans bg-[linear-gradient(180deg,#2b342d_0%,#46503f_42%,#2a3129_70%,#151b16_100%)]">
       <video
         ref={videoRef}
         playsInline
         muted
         aria-label="Imagem da câmera"
-        className={cn(
-          'absolute inset-0 w-full h-full object-cover',
-          isBlocked && 'hidden'
-        )}
-      />
-      {/* Sombras em cima e embaixo para os textos ficarem legíveis sobre a imagem */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#0f1712]/80 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#0f1712]/85 to-transparent"
+        className={cn('absolute inset-0 w-full h-full object-cover', isBlocked && 'hidden')}
       />
 
-      <div className="relative h-full flex flex-col items-center pt-[max(18px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))]">
-        <header className="w-full px-5 flex items-center justify-between">
-          <button type="button" onClick={close} aria-label="Fechar scanner" className={ROUND_BUTTON}>
+      <div className="relative h-full flex flex-col items-center pt-[max(18px,env(safe-area-inset-top))] pb-[max(28px,env(safe-area-inset-bottom))]">
+        <header className="relative z-10 w-full px-5 flex items-center justify-between">
+          <button type="button" onClick={close} aria-label="Fechar scanner" className={DARK_GLASS_BUTTON}>
             <X className="w-5 h-5" />
           </button>
-          <h1 className="font-poppins text-base font-medium">Novo produto</h1>
+          <h1 className="font-poppins text-base font-medium [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
+            Novo produto
+          </h1>
           {hasTorch && phase === 'scanning' ? (
             <button
               type="button"
               onClick={toggleTorch}
               aria-label={isTorchOn ? 'Desligar lanterna' : 'Ligar lanterna'}
               aria-pressed={isTorchOn}
-              className={cn(ROUND_BUTTON, isTorchOn && 'bg-white text-[#2f5a40]')}
+              className={cn(
+                DARK_GLASS_BUTTON,
+                isTorchOn && 'bg-[linear-gradient(160deg,#ffffff,rgba(255,255,255,0.82))] text-[#2f5a40]'
+              )}
             >
               {isTorchOn ? <ZapOff className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
             </button>
@@ -282,9 +394,9 @@ export default function ScanProductPage() {
         <div
           role="tablist"
           aria-label="Modo do scanner"
-          className="mt-3 flex gap-1 p-1 rounded-full bg-white/[0.12] border border-white/20 backdrop-blur-md"
+          className={cn('relative z-10 mt-4 grid grid-cols-2 gap-1 p-1 w-[280px] rounded-full', DARK_GLASS)}
         >
-          {MODES.map(({ id, label }) => (
+          {MODES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -292,29 +404,42 @@ export default function ScanProductPage() {
               aria-selected={mode === id}
               onClick={() => setMode(id)}
               className={cn(
-                'h-10 px-4 rounded-full text-[13px] transition-colors',
+                'h-10 rounded-full inline-flex items-center justify-center gap-1.5 text-[13px] transition-all duration-300',
                 mode === id
-                  ? 'bg-white text-[#2f5a40] font-semibold'
-                  : 'text-[#e3efe7] font-medium'
+                  ? 'text-white font-semibold border border-white/60 bg-[linear-gradient(160deg,rgba(255,255,255,0.42),rgba(255,255,255,0.14)_55%,rgba(184,224,196,0.22))] backdrop-blur-xl backdrop-saturate-[180%] shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_2px_rgba(184,224,196,0.45),0_6px_16px_rgba(0,0,0,0.22)] [text-shadow:0_1px_6px_rgba(0,0,0,0.25)]'
+                  : 'text-[#f0f6f2]/80 font-medium border border-transparent'
               )}
             >
+              <Icon className="w-4 h-4" aria-hidden="true" />
               {label}
             </button>
           ))}
         </div>
 
-        <div className="flex-1 w-full flex flex-col items-center justify-center px-6">
-          <div className="relative w-[74%] max-w-[300px] aspect-[29/34]">
+        <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center px-6">
+          <div
+            className={cn(
+              'relative rounded-[32px] transition-all duration-300',
+              isLabelMode
+                ? 'w-[64%] max-w-[260px] aspect-[25/37]'
+                : 'w-[78%] max-w-[320px] aspect-[15/7]',
+              !isBlocked && 'shadow-[0_0_0_9999px_rgba(10,18,13,0.52)]'
+            )}
+          >
             {!isBlocked && (
               <>
-                <span aria-hidden="true" className={cn(CORNER, 'top-0 left-0 border-t-4 border-l-4 rounded-tl-3xl')} />
-                <span aria-hidden="true" className={cn(CORNER, 'top-0 right-0 border-t-4 border-r-4 rounded-tr-3xl')} />
-                <span aria-hidden="true" className={cn(CORNER, 'bottom-0 left-0 border-b-4 border-l-4 rounded-bl-3xl')} />
-                <span aria-hidden="true" className={cn(CORNER, 'bottom-0 right-0 border-b-4 border-r-4 rounded-br-3xl')} />
-                {mode === 'barcode' && phase === 'scanning' && status === 'scanning' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-[32px] border border-white/30 shadow-[inset_0_0_30px_rgba(142,197,160,0.18)]"
+                />
+                <span aria-hidden="true" className={cn(CORNER, '-top-0.5 -left-0.5 border-t-[3px] border-l-[3px] rounded-tl-[30px]')} />
+                <span aria-hidden="true" className={cn(CORNER, '-top-0.5 -right-0.5 border-t-[3px] border-r-[3px] rounded-tr-[30px]')} />
+                <span aria-hidden="true" className={cn(CORNER, '-bottom-0.5 -left-0.5 border-b-[3px] border-l-[3px] rounded-bl-[30px]')} />
+                <span aria-hidden="true" className={cn(CORNER, '-bottom-0.5 -right-0.5 border-b-[3px] border-r-[3px] rounded-br-[30px]')} />
+                {!isLabelMode && phase === 'scanning' && status === 'scanning' && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-6 right-6 top-[68%] h-0.5 rounded-full bg-[#8ec5a0] shadow-[0_0_12px_2px_rgba(142,197,160,0.8)] animate-pulse"
+                    className="absolute left-[22px] right-[22px] top-1/2 h-0.5 rounded-full bg-[linear-gradient(90deg,rgba(142,197,160,0),#b8e0c4_30%,#b8e0c4_70%,rgba(142,197,160,0))] shadow-[0_0_14px_3px_rgba(142,197,160,0.7)] animate-pulse"
                   />
                 )}
               </>
@@ -334,54 +459,68 @@ export default function ScanProductPage() {
           </div>
 
           {!isBlocked && (
-            <p className="mt-7 text-center text-[15px] leading-relaxed text-[#e3efe7] whitespace-pre-line">
+            <p className="relative z-10 mt-7 max-w-[300px] px-[18px] py-2.5 rounded-full text-center text-[13px] leading-snug font-medium bg-[#122017]/40 border border-white/20 backdrop-blur-lg">
               {HINTS[mode]}
             </p>
           )}
         </div>
 
-        <div className="flex flex-col items-center gap-5">
-          {mode === 'label' && !isBlocked ? (
+        <nav
+          aria-label="Ações do scanner"
+          className={cn(
+            'relative z-10 w-[calc(100%-40px)] max-w-md h-[116px] px-[22px] rounded-[40px] grid grid-cols-[1fr_auto_1fr] items-center',
+            DARK_GLASS_PANEL
+          )}
+        >
+          <button
+            type="button"
+            onClick={() => galleryInputRef.current?.click()}
+            className={cn(DOCK_ACTION, 'justify-self-start')}
+          >
+            <span className={DOCK_ICON}>
+              <ImageIcon className="w-5 h-5" aria-hidden="true" />
+            </span>
+            Galeria
+          </button>
+
+          {isLabelMode && !isBlocked ? (
             <button
               type="button"
               onClick={handleShutter}
-              disabled={status !== 'scanning'}
-              aria-label="Tirar foto do rótulo"
-              className="w-[76px] h-[76px] rounded-full border-4 border-white/90 flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50"
+              disabled={status !== 'scanning' || phase !== 'scanning'}
+              aria-label="Tirar foto da embalagem"
+              className="w-20 h-20 rounded-full flex items-center justify-center bg-white/[0.12] border-[3px] border-white/90 shadow-[0_0_0_6px_rgba(255,255,255,0.12),0_10px_26px_rgba(0,0,0,0.3)] active:scale-95 transition-transform disabled:opacity-50"
             >
-              <span className="w-[60px] h-[60px] rounded-full bg-gradient-to-r from-[#8ec5a0] to-[#3a6b4d]" />
+              <span className={cn('w-[62px] h-[62px] rounded-full flex items-center justify-center', GREEN_ORB)}>
+                <Camera className="w-6 h-6" aria-hidden="true" />
+              </span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setIsTyping(true)}
-              className="h-[76px] px-4 text-sm font-semibold text-white underline underline-offset-4"
+              className={DOCK_ACTION}
             >
-              Digitar os números do código
+              <span className={cn('w-16 h-16 rounded-full flex items-center justify-center', DARK_GLASS)}>
+                <Keyboard className="w-6 h-6" aria-hidden="true" />
+              </span>
+              Digitar código
             </button>
           )}
 
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => galleryInputRef.current?.click()}
-              className={PILL}
-            >
-              <ImageIcon className="w-4 h-4" aria-hidden="true" />
-              Galeria
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(EMPTY_DRAFT)
-                setPhase('found')
-              }}
-              className={PILL}
-            >
-              <PencilLine className="w-4 h-4" aria-hidden="true" />
-              Digitar manualmente
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(EMPTY_DRAFT)
+              setPhase('found')
+            }}
+            className={cn(DOCK_ACTION, 'justify-self-end')}
+          >
+            <span className={DOCK_ICON}>
+              <PencilLine className="w-5 h-5" aria-hidden="true" />
+            </span>
+            Manual
+          </button>
           <input
             ref={galleryInputRef}
             type="file"
@@ -389,12 +528,12 @@ export default function ScanProductPage() {
             onChange={handleGalleryPhoto}
             className="hidden"
           />
-        </div>
+        </nav>
       </div>
 
       {isTyping && (
         <div
-          className="absolute inset-0 z-10 flex items-end justify-center bg-[#0f1712]/50 animate-in fade-in duration-200"
+          className="absolute inset-0 z-20 flex items-end justify-center bg-[#0f1712]/50 animate-in fade-in duration-200"
           onClick={() => setIsTyping(false)}
         >
           <form
@@ -442,6 +581,28 @@ export default function ScanProductPage() {
           isSaving={isSaving}
           onCloseAction={closeResult}
           onSaveAction={handleSave}
+        />
+      )}
+
+      {phase === 'reading' && reading && (
+        <ReadingScreen
+          photoUrl={reading.url}
+          box={reading.box}
+          step={reading.step}
+          failure={reading.failure}
+          onCancelAction={cancelReading}
+          onRetryAction={cancelReading}
+          onManualAction={() => openForm(reading.photo, null)}
+        />
+      )}
+
+      {phase === 'choosing' && reading?.product && reading.cover && (
+        <CoverChoice
+          product={reading.product}
+          ownPhoto={reading.cover}
+          webPhoto={reading.webPhoto}
+          onBackAction={cancelReading}
+          onConfirmAction={photo => openForm(photo, reading.product)}
         />
       )}
     </div>
