@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/client'
 import type { CatalogProduct } from '@/lib/catalog'
 import type { ProductCategoryId } from '@/lib/category'
-import type { ProductOutline, RecognizedProduct } from '@/lib/product-recognition'
+import type { RecognizedProduct } from '@/lib/product-recognition'
 
 async function getAuthHeader() {
   const supabase = createClient()
@@ -30,7 +30,6 @@ export class RecognitionLimitError extends Error {}
 // Busca de imagens (até 15 s na SerpApi, a reserva) + escolha pelo Gemini +
 // download e conferência da foto
 const WEB_PHOTO_TIMEOUT_MS = 35000
-const SEGMENT_TIMEOUT_MS = 45000
 
 // Marca, nome, categoria e posição do produto lidos da foto pela IA, ou null
 // quando ela não conseguiu ler
@@ -52,31 +51,20 @@ export async function recognizeProductPhoto(
   return product
 }
 
-// Contorno da embalagem na foto, para a capa sair sem fundo. null quando não
-// deu: a capa fica com o recorte quadrado, então nunca atrapalha o cadastro
-export async function segmentProductPhoto(photo: File): Promise<ProductOutline | null> {
-  try {
-    const body = new FormData()
-    body.append('photo', photo)
-    const response = await fetch('/api/catalog/segment', {
-      method: 'POST',
-      headers: await getAuthHeader(),
-      body,
-      signal: AbortSignal.timeout(SEGMENT_TIMEOUT_MS)
-    })
-    if (!response.ok) return null
-    const { outline } = (await response.json()) as { outline: ProductOutline | null }
-    return outline
-  } catch (error) {
-    console.error('Erro ao recortar a embalagem:', error)
-    return null
-  }
+interface WebPhotoResult {
+  photo: File | null
+  // Sem foto porque a cota gratuita da busca acabou
+  limited: boolean
 }
 
-// Foto do produto achada na internet, para oferecer como capa. A foto da
-// pessoa vai junto para a IA escolher exatamente o mesmo produto. null quando
-// não acha ou demora: é só uma sugestão, nunca atrapalha o cadastro
-export async function findWebPhoto(photo: File, name: string, brand: string | null) {
+// Foto do produto achada na internet, para a capa. A foto da pessoa vai junto
+// para a IA escolher exatamente o mesmo produto. Sem foto quando não acha ou
+// demora: o cadastro segue sem capa
+export async function findWebPhoto(
+  photo: File,
+  name: string,
+  brand: string | null
+): Promise<WebPhotoResult> {
   try {
     const body = new FormData()
     body.append('photo', photo)
@@ -88,15 +76,19 @@ export async function findWebPhoto(photo: File, name: string, brand: string | nu
       body,
       signal: AbortSignal.timeout(WEB_PHOTO_TIMEOUT_MS)
     })
-    if (response.status !== 200) return null
+    if (response.status === 429) return { photo: null, limited: true }
+    if (response.status !== 200) return { photo: null, limited: false }
 
     const blob = await response.blob()
-    if (!blob.type.startsWith('image/')) return null
+    if (!blob.type.startsWith('image/')) return { photo: null, limited: false }
     const extension = blob.type.split('/')[1] ?? 'jpg'
-    return new File([blob], `internet-${Date.now()}.${extension}`, { type: blob.type })
+    return {
+      photo: new File([blob], `internet-${Date.now()}.${extension}`, { type: blob.type }),
+      limited: false
+    }
   } catch (error) {
     console.error('Erro ao procurar a foto na internet:', error)
-    return null
+    return { photo: null, limited: false }
   }
 }
 
