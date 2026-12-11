@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  getCropRect,
-  getCutoutRect,
-  parseOutline,
   parsePhotoCheck,
   parsePhotoChoices,
   parseSerpApiImages,
@@ -32,15 +29,77 @@ describe('parseRecognition', () => {
     const text = JSON.stringify({
       found: true,
       brand: 'CERAVE',
-      name: 'GEL DE LIMPEZA ESPUMANTE',
+      name: 'GEL DE LIMPEZA FACIAL ESPUMANTE',
       category: 'limpeza',
       box: [100, 250, 900, 750]
     })
     expect(parseRecognition(text)).toEqual({
-      name: 'Gel de Limpeza Espumante',
+      name: 'Gel de Limpeza Facial',
+      fullName: 'Gel de Limpeza Facial Espumante',
       brand: 'Cerave',
       category: 'limpeza',
       box: { top: 0.1, left: 0.25, bottom: 0.9, right: 0.75 }
+    })
+  })
+
+  it('usa o nome curto da IA e guarda o completo para a busca', () => {
+    const text = JSON.stringify({
+      found: true,
+      brand: 'Principia',
+      full_name: 'Creme Calmante Multirreparador CM-01',
+      name: 'Creme Calmante Multirreparador',
+      category: 'barreira',
+      box: null
+    })
+    expect(parseRecognition(text)).toMatchObject({
+      name: 'Creme Calmante Multirreparador',
+      fullName: 'Creme Calmante Multirreparador CM-01'
+    })
+  })
+
+  it('corta o nome em 4 palavras quando a IA manda mais', () => {
+    const text = JSON.stringify({
+      found: true,
+      brand: null,
+      name: 'Vinoperfect Sérum Éclat Anti-Taches Intense',
+      category: null,
+      box: null
+    })
+    expect(parseRecognition(text)).toMatchObject({
+      name: 'Vinoperfect Sérum Éclat Anti-Taches',
+      fullName: 'Vinoperfect Sérum Éclat Anti-Taches Intense'
+    })
+  })
+
+  it('põe o tipo do produto na frente quando o título é só a linha', () => {
+    const text = JSON.stringify({
+      found: true,
+      brand: "O Boticário",
+      product_type: 'Body Splash',
+      full_name: 'Cuide-se Bem Boa Noite',
+      name: 'Cuide-se Bem Boa Noite',
+      category: null,
+      box: null
+    })
+    expect(parseRecognition(text)).toMatchObject({
+      name: 'Body Splash Cuide-se Bem',
+      fullName: 'Body Splash Cuide-se Bem Boa Noite'
+    })
+  })
+
+  it('não repete o tipo que já está no nome', () => {
+    const text = JSON.stringify({
+      found: true,
+      brand: null,
+      product_type: 'body splash',
+      full_name: 'Body Splash Cuide-se Bem Boa Noite',
+      name: 'Body Splash Boa Noite',
+      category: null,
+      box: null
+    })
+    expect(parseRecognition(text)).toMatchObject({
+      name: 'Body Splash Boa Noite',
+      fullName: 'Body Splash Cuide-se Bem Boa Noite'
     })
   })
 
@@ -79,70 +138,6 @@ describe('parseRecognition', () => {
     expect(parseRecognition('não é json')).toBeNull()
     expect(parseRecognition(JSON.stringify({ found: false, name: 'X' }))).toBeNull()
     expect(parseRecognition(JSON.stringify({ found: true, name: '  ' }))).toBeNull()
-  })
-})
-
-describe('getCropRect', () => {
-  it('faz um quadrado com margem em volta do produto', () => {
-    // Produto alto no meio de uma foto 1000x1000
-    const rect = getCropRect({ top: 0.2, left: 0.4, bottom: 0.7, right: 0.6 }, 1000, 1000, 0.1)
-    expect(rect).toEqual({ x: 200, y: 150, size: 600 })
-  })
-
-  it('não sai da foto perto das bordas', () => {
-    const rect = getCropRect({ top: 0, left: 0, bottom: 0.3, right: 0.3 }, 800, 600)
-    expect(rect.x).toBe(0)
-    expect(rect.y).toBe(0)
-    expect(rect.size).toBeLessThanOrEqual(600)
-  })
-
-  it('nunca passa do menor lado da foto', () => {
-    const rect = getCropRect({ top: 0, left: 0, bottom: 1, right: 1 }, 1200, 900)
-    expect(rect.size).toBe(900)
-    expect(rect.y).toBe(0)
-    expect(rect.x).toBeGreaterThanOrEqual(0)
-    expect(rect.x + rect.size).toBeLessThanOrEqual(1200)
-  })
-})
-
-describe('parseOutline', () => {
-  const square = [
-    [100, 200], [100, 400], [100, 600], [300, 600],
-    [500, 600], [500, 400], [500, 200], [300, 200]
-  ]
-
-  it('converte [y, x] de 0 a 1000 em frações', () => {
-    const outline = parseOutline(JSON.stringify({ box_2d: [100, 200, 500, 600], outline: square }))
-    expect(outline).toHaveLength(8)
-    expect(outline?.[0]).toEqual({ x: 0.2, y: 0.1 })
-  })
-
-  it('aceita a resposta em lista e limita os valores a 0–1000', () => {
-    const outline = parseOutline(JSON.stringify([{ outline: [...square, [1200, -50]] }]))
-    expect(outline?.at(-1)).toEqual({ x: 0, y: 1 })
-  })
-
-  it('recusa contornos com poucos pontos, minúsculos ou malformados', () => {
-    expect(parseOutline(JSON.stringify({ outline: square.slice(0, 5) }))).toBeNull()
-    expect(
-      parseOutline(JSON.stringify({ outline: square.map(([y, x]) => [y / 100, x / 100]) }))
-    ).toBeNull()
-    expect(parseOutline(JSON.stringify({ outline: 'nada' }))).toBeNull()
-    expect(parseOutline('não é json')).toBeNull()
-    expect(parseOutline(null)).toBeNull()
-  })
-})
-
-describe('getCutoutRect', () => {
-  it('faz um quadrado com margem centrado na embalagem, podendo sair da foto', () => {
-    const outline = [
-      { x: 0.4, y: 0 },
-      { x: 0.6, y: 0 },
-      { x: 0.6, y: 1 },
-      { x: 0.4, y: 1 }
-    ]
-    // Embalagem alta: 1000 px de altura -> lado 1200 px com 10% de margem
-    expect(getCutoutRect(outline, 1000, 1000)).toEqual({ x: -100, y: -100, size: 1200 })
   })
 })
 

@@ -132,13 +132,14 @@ export function StatusToggle({ value, onChangeAction }: StatusToggleProps) {
 interface CoverHeaderProps {
   imageUrl: string | null
   onPickPhotoAction: () => void
-  text: string
+  // Aviso curto ao lado da capa; sem ele, a capa fica centralizada
+  text?: string
 }
 
-// Capa recortada com o botão de câmera para trocar, e ao lado um aviso curto
+// Capa com o botão de câmera em vidro para trocar
 export function CoverHeader({ imageUrl, onPickPhotoAction, text }: CoverHeaderProps) {
   return (
-    <div className="flex items-center gap-4">
+    <div className={cn('flex items-center gap-4', !text && 'justify-center')}>
       <div className="relative w-[104px] h-[104px] shrink-0">
         {imageUrl ? (
           <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-[0_8px_24px_rgba(58,107,77,0.12)]">
@@ -164,12 +165,12 @@ export function CoverHeader({ imageUrl, onPickPhotoAction, text }: CoverHeaderPr
           type="button"
           onClick={onPickPhotoAction}
           aria-label={imageUrl ? 'Trocar foto' : 'Tirar foto'}
-          className="absolute -right-1.5 -bottom-1.5 w-9 h-9 rounded-full border-2 border-white bg-[#3a6b4d] text-white flex items-center justify-center shadow-md active:scale-95 transition-transform"
+          className="absolute -right-1.5 -bottom-1.5 w-9 h-9 rounded-full border-2 border-white/85 bg-white/35 backdrop-blur-md backdrop-saturate-[180%] text-[#3a6b4d] flex items-center justify-center shadow-[inset_0_1px_1px_#ffffff,0_6px_16px_rgba(58,107,77,0.18)] active:scale-95 transition-transform"
         >
           <Camera className="w-4 h-4" />
         </button>
       </div>
-      <p className="min-w-0 text-[13px] leading-snug text-[#4f6b5a]">{text}</p>
+      {text && <p className="min-w-0 text-[13px] leading-snug text-[#4f6b5a]">{text}</p>}
     </div>
   )
 }

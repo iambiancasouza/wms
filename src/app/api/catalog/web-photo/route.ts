@@ -13,7 +13,7 @@ import {
   PHOTO_CHOICE_SCHEMA
 } from '@/lib/product-recognition'
 import { getRequestUser } from '../auth'
-import { generateContent } from '../gemini'
+import { GeminiLimitError, generateContent } from '../gemini'
 
 const SEARCH_TIMEOUT_MS = 6000
 // A SerpApi pode levar ~12 s quando a busca não está em cache
@@ -33,6 +33,9 @@ function cleanText(value: unknown) {
   return value.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_LENGTH)
 }
 
+// A cota gratuita da busca de imagens acabou (créditos do Serper, mês da SerpApi)
+class SearchLimitError extends Error {}
+
 // Depois de uma recusa do Serper (créditos acabaram, chave inválida), esta
 // instância do servidor vai direto para a SerpApi por um tempo
 const SERPER_PAUSE_MS = 60 * 60 * 1000
@@ -49,6 +52,7 @@ async function searchSerper(query: string, apiKey: string) {
   })
   if (response.status >= 400 && response.status < 500) {
     serperPausedUntil = Date.now() + SERPER_PAUSE_MS
+    throw new SearchLimitError(`Serper respondeu ${response.status}`)
   }
   if (!response.ok) throw new Error(`Serper respondeu ${response.status}`)
   return parseWebImages(await response.json())
@@ -67,6 +71,7 @@ async function searchSerpApi(query: string, apiKey: string) {
     signal: AbortSignal.timeout(SERPAPI_TIMEOUT_MS),
     cache: 'no-store'
   })
+  if (response.status === 429) throw new SearchLimitError('Buscas da SerpApi esgotadas')
   if (!response.ok) throw new Error(`SerpApi respondeu ${response.status}`)
   return parseSerpApiImages(await response.json())
 }
@@ -84,7 +89,11 @@ async function searchImages(query: string) {
       console.warn('Serper falhou, usando a SerpApi:', error)
     }
   }
-  if (!serpApiKey) throw new Error('Nenhuma chave de busca de imagens configurada')
+  if (!serpApiKey) {
+    // O Serper está pausado porque recusou há pouco: os créditos acabaram
+    if (serperKey) throw new SearchLimitError('Créditos do Serper esgotados')
+    throw new Error('Nenhuma chave de busca de imagens configurada')
+  }
   return searchSerpApi(query, serpApiKey)
 }
 
@@ -148,11 +157,12 @@ async function passesCheck(image: ImageData) {
   }
 }
 
-// Foto do produto na internet, para oferecer como capa: a busca de imagens
+// Foto do produto na internet, para a capa: a busca de imagens
 // acha candidatas, o Gemini avalia cada uma contra a foto da pessoa e a
-// escolhida passa por uma conferência na foto grande. Devolve a própria imagem; 204 quando nenhuma serve.
-// Nada é guardado aqui: se a pessoa escolher a foto, ela vai para a coleção
-// dela como qualquer outra foto
+// escolhida passa por uma conferência na foto grande. Devolve a própria imagem;
+// 204 quando nenhuma serve e 429 quando a cota gratuita (busca ou Gemini) acabou.
+// Nada é guardado aqui: a foto só vai para a coleção quando a pessoa adiciona
+// o produto, como qualquer outra foto
 export async function POST(request: NextRequest) {
   const supabase = createAdminClient()
   const user = await getRequestUser(supabase, request)
@@ -181,6 +191,14 @@ export async function POST(request: NextRequest) {
       searchImages(`${query} ambientada`),
       searchImages(query)
     ])
+    const failures = results.flatMap(result => (result.status === 'rejected' ? [result.reason] : []))
+    if (
+      failures.length === results.length &&
+      failures.some(reason => reason instanceof SearchLimitError)
+    ) {
+      return new NextResponse(null, { status: 429 })
+    }
+
     const seen = new Set<string>()
     const found = results
       .flatMap(result => (result.status === 'fulfilled' ? result.value : []))
@@ -229,6 +247,7 @@ export async function POST(request: NextRequest) {
     }
     return new NextResponse(null, { status: 204 })
   } catch (error) {
+    if (error instanceof GeminiLimitError) return new NextResponse(null, { status: 429 })
     console.error('Erro ao procurar a foto na internet:', error)
     return new NextResponse(null, { status: 204 })
   }

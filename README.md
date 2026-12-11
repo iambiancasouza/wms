@@ -168,10 +168,10 @@ Foi pensado para o celular. Pode ser instalado na tela inicial, envia lembretes 
 | `VAPID_SUBJECT` | Contato do remetente do push (`mailto:...` ou URL) | só servidor |
 | `CRON_SECRET` | Senha que o `pg_cron` envia para a rota de lembretes | só servidor |
 | `COSMOS_TOKEN` | Token do Bluesoft Cosmos (opcional): sem ele, o scanner consulta só o Open Beauty Facts | só servidor |
-| `GEMINI_API_KEY` | Chave da API do Gemini (Google AI Studio): lê a foto da embalagem no scanner, recorta a capa e escolhe a foto da internet | só servidor |
+| `GEMINI_API_KEY` | Chave da API do Gemini (Google AI Studio): lê a foto da embalagem no scanner e escolhe a foto da internet | só servidor |
 | `GEMINI_MODEL` | Modelo do Gemini (opcional, padrão `gemini-flash-lite-latest`) | só servidor |
 | `SERPAPI_API_KEY` | Chave da [SerpApi](https://serpapi.com) (opcional): reserva da busca de imagens, usada quando o Serper falha ou acaba | só servidor |
-| `SERPER_API_KEY` | Chave do [Serper](https://serper.dev) (busca de imagens do Google) para a foto da internet no scanner (opcional: sem ela, a capa é só a foto da pessoa) | só servidor |
+| `SERPER_API_KEY` | Chave do [Serper](https://serper.dev) (busca de imagens do Google) para a foto da internet no scanner (opcional: sem ela, o produto lido pela IA fica sem foto) | só servidor |
 
 Para gerar um par de chaves VAPID:
 
@@ -244,8 +244,7 @@ Os testes (`*.test.ts`, ao lado de cada módulo) cobrem as regras de `src/lib`: 
 | `/api/catalog/[barcode]` (`GET`) | Token da sessão | Busca o produto no catálogo e, se não houver, no Open Beauty Facts e no Cosmos, guardando o resultado |
 | `/api/catalog` (`POST`) | Token da sessão | Adiciona ao catálogo um código cadastrado à mão (sem foto) |
 | `/api/catalog/recognize` (`POST`) | Token da sessão | Lê a foto da embalagem com o Gemini: marca, nome, categoria e posição do produto na foto |
-| `/api/catalog/segment` (`POST`) | Token da sessão | Contorno da embalagem na foto (modelo `gemini-robotics-er-2-preview`), para a capa sair sem a mão e sem o fundo |
-| `/api/catalog/web-photo` (`POST`) | Token da sessão | Foto do produto na internet: busca de imagens pelo Serper e o Gemini escolhe, comparando com a foto da pessoa, a que é o mesmo produto em foto limpa; devolve a imagem, nada é guardado |
+| `/api/catalog/web-photo` (`POST`) | Token da sessão | Foto do produto na internet: busca de imagens pelo Serper e o Gemini escolhe, comparando com a foto da pessoa, a que é o mesmo produto em foto limpa; devolve a imagem (204 sem foto, 429 quando a cota gratuita acabou), nada é guardado |
 | `/api/cron/notifications` | `CRON_SECRET` | Calcula e envia os lembretes |
 
 ## Banco de dados

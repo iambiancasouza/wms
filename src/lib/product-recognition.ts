@@ -9,12 +9,12 @@ export interface ProductBox {
   right: number
 }
 
-// Contorno da embalagem na foto: pontos em frações (0 a 1) da largura e da altura
-export type ProductOutline = { x: number; y: number }[]
-
 // O que a IA leu na foto da embalagem
 export interface RecognizedProduct {
+  // Nome curto (até 4 palavras), o que aparece e é salvo
   name: string
+  // Nome completo do rótulo, para a busca da foto achar o produto certo
+  fullName: string
   brand: string | null
   category: ProductCategoryId | null
   box: ProductBox | null
@@ -25,7 +25,9 @@ const CATEGORY_IDS = new Set<string>(PRODUCT_CATEGORIES.map(category => category
 export const RECOGNITION_PROMPT = `Você recebe a foto de um produto de skincare ou cosmético. Leia o rótulo e preencha:
 - found: true só se a foto mostra um produto com marca ou nome legível.
 - brand: a marca como está impressa (ex.: CeraVe), sem o nome do produto.
-- name: o nome do produto, em português se o rótulo tiver, sem a marca e sem o volume (ex.: Gel de Limpeza Espumante).
+- product_type: o que o produto é, pelo texto descritivo da embalagem (ex.: Body Splash, Sérum, Protetor Solar, Hidratante Corporal, Gel de Limpeza). O título grande muitas vezes é só o nome da linha ou da fragrância (ex.: "Cuide-se Bem Boa Noite"); nesse caso o tipo está no texto menor (ex.: "body splash desodorante colônia" -> Body Splash).
+- full_name: o nome completo do produto, começando pelo tipo e seguido da linha e da variante, em português se o rótulo tiver, sem a marca e sem o volume (ex.: Body Splash Cuide-se Bem Boa Noite; Creme Calmante Multirreparador CM-01).
+- name: o mesmo nome encurtado para no máximo 4 palavras, começando pelo tipo e completando com o que mais distingue o produto (ex.: Body Splash Boa Noite; Creme Calmante Multirreparador).
 - category: o id da categoria que melhor descreve o produto, ou null se nenhuma servir. Ids: ${PRODUCT_CATEGORIES.map(({ id, label }) => `${id} (${label})`).join(', ')}.
 - box: a caixa do produto inteiro na foto, como [ymin, xmin, ymax, xmax] de 0 a 1000.
 Não invente: o que não der para ler fica null.`
@@ -36,6 +38,8 @@ export const RECOGNITION_SCHEMA = {
   properties: {
     found: { type: 'BOOLEAN' },
     brand: { type: 'STRING', nullable: true },
+    product_type: { type: 'STRING', nullable: true },
+    full_name: { type: 'STRING', nullable: true },
     name: { type: 'STRING', nullable: true },
     category: {
       type: 'STRING',
@@ -44,12 +48,30 @@ export const RECOGNITION_SCHEMA = {
     },
     box: { type: 'ARRAY', nullable: true, items: { type: 'INTEGER' } }
   },
-  required: ['found', 'brand', 'name', 'category', 'box'],
-  propertyOrdering: ['found', 'brand', 'name', 'category', 'box']
+  required: ['found', 'brand', 'product_type', 'full_name', 'name', 'category', 'box'],
+  propertyOrdering: ['found', 'brand', 'product_type', 'full_name', 'name', 'category', 'box']
+}
+
+const MAX_NAME_WORDS = 4
+
+// Garante o limite mesmo se a IA mandar um nome mais longo
+function shortenName(name: string) {
+  return name.split(' ').slice(0, MAX_NAME_WORDS).join(' ')
 }
 
 function asText(value: unknown) {
   return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
+function comparable(text: string) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+// O título do rótulo nem sempre diz o que o produto é ("Cuide-se Bem Boa
+// Noite" é um body splash): põe o tipo na frente quando o nome não o traz
+function withType(name: string, type: string | null) {
+  if (!type || comparable(name).includes(comparable(type))) return name
+  return `${type} ${name}`
 }
 
 // [ymin, xmin, ymax, xmax] de 0 a 1000 -> frações; null se a caixa não fizer sentido
@@ -88,118 +110,24 @@ export function parseRecognition(text: string | null): RecognizedProduct | null 
   }
   if (!body || typeof body !== 'object' || body.found === false) return null
 
-  const name = asText(body.name)
-  if (!name) return null
+  const type = asText(body.product_type)
+  const readName = asText(body.full_name) ?? asText(body.name)
+  if (!readName) return null
+  const fullName = withType(readName, type)
+  const name = withType(asText(body.name) ?? readName, type)
 
   const brand = asText(body.brand)
   const category =
     typeof body.category === 'string' && CATEGORY_IDS.has(body.category)
       ? (body.category as ProductCategoryId)
-      : guessCategory([name])
+      : guessCategory([fullName])
 
   return {
-    name: tidyProductText(name),
+    name: shortenName(tidyProductText(name)),
+    fullName: tidyProductText(fullName),
     brand: brand ? tidyProductText(brand) : null,
     category,
     box: parseBox(body.box)
-  }
-}
-
-// Recorte quadrado em volta do produto, com uma margem, para a capa. Em pixels
-// da foto e sempre dentro dela
-export function getCropRect(
-  box: ProductBox,
-  width: number,
-  height: number,
-  margin = 0.08
-) {
-  const boxWidth = (box.right - box.left) * width
-  const boxHeight = (box.bottom - box.top) * height
-  const size = Math.round(
-    Math.min(width, height, Math.max(boxWidth, boxHeight) * (1 + margin * 2))
-  )
-
-  const centerX = ((box.left + box.right) / 2) * width
-  const centerY = ((box.top + box.bottom) / 2) * height
-  const x = Math.round(Math.min(width - size, Math.max(0, centerX - size / 2)))
-  const y = Math.round(Math.min(height - size, Math.max(0, centerY - size / 2)))
-
-  return { x, y, size }
-}
-
-// O modelo de robótica do Gemini devolve contornos detalhados (os modelos de
-// texto não fazem segmentação). Em teste em 10/12/2026, ~10 s por foto
-export const SEGMENTATION_MODEL = 'gemini-robotics-er-2-preview'
-
-export const SEGMENTATION_PROMPT =
-  'Segment the skincare product package (the whole package including its cap, excluding hands and background). Return JSON: {"box_2d":[ymin,xmin,ymax,xmax],"outline":[[y,x],...]} with a precise closed outline of the package following its edges, 60 to 100 points in clockwise order, coordinates normalized 0-1000.'
-
-const MIN_OUTLINE_POINTS = 8
-// Contorno menor que isso (em fração da foto) é engano
-const MIN_OUTLINE_AREA = 0.01
-
-function getOutlineBounds(outline: ProductOutline) {
-  const xs = outline.map(point => point.x)
-  const ys = outline.map(point => point.y)
-  return {
-    left: Math.min(...xs),
-    right: Math.max(...xs),
-    top: Math.min(...ys),
-    bottom: Math.max(...ys)
-  }
-}
-
-// { outline: [[y, x], ...] } de 0 a 1000 -> pontos em frações; null se não
-// formar uma embalagem
-export function parseOutline(text: string | null): ProductOutline | null {
-  if (!text) return null
-  let body: unknown
-  try {
-    body = JSON.parse(text)
-  } catch {
-    return null
-  }
-
-  const raw = (Array.isArray(body) ? body[0] : body) as { outline?: unknown } | undefined
-  if (!raw || !Array.isArray(raw.outline)) return null
-
-  const outline = raw.outline
-    .filter(
-      (point): point is [number, number] =>
-        Array.isArray(point) &&
-        point.length === 2 &&
-        point.every(value => typeof value === 'number' && Number.isFinite(value))
-    )
-    .map(([y, x]) => ({
-      x: Math.min(1000, Math.max(0, x)) / 1000,
-      y: Math.min(1000, Math.max(0, y)) / 1000
-    }))
-  if (outline.length < MIN_OUTLINE_POINTS) return null
-
-  const bounds = getOutlineBounds(outline)
-  const area = (bounds.right - bounds.left) * (bounds.bottom - bounds.top)
-  return area >= MIN_OUTLINE_AREA ? outline : null
-}
-
-// Quadrado em volta do contorno, com margem, em pixels da foto. Pode passar da
-// borda da foto: a capa recortada tem fundo branco
-export function getCutoutRect(
-  outline: ProductOutline,
-  width: number,
-  height: number,
-  margin = 0.1
-) {
-  const bounds = getOutlineBounds(outline)
-  const boxWidth = (bounds.right - bounds.left) * width
-  const boxHeight = (bounds.bottom - bounds.top) * height
-  const size = Math.round(Math.max(boxWidth, boxHeight) * (1 + margin * 2))
-
-  const centerX = ((bounds.left + bounds.right) / 2) * width
-  const centerY = ((bounds.top + bounds.bottom) / 2) * height
-  return {
-    x: Math.round(centerX - size / 2),
-    y: Math.round(centerY - size / 2),
-    size
   }
 }
 
