@@ -32,10 +32,10 @@ export function SplashScreen() {
       <span className="splash-ring" />
       <div className="splash-logo-wrap">
         <Image
-          src="/wms_logo_hd.png"
+          src="/wms_logo_hd.webp"
           alt=""
-          width={1311}
-          height={834}
+          width={840}
+          height={534}
           priority
           className="splash-logo"
         />

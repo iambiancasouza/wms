@@ -40,6 +40,16 @@ export function MobileHeader() {
     setIsNotificationsOpen(false)
     markAllAsRead()
   }
+
+  // Apagou a última notificação: fecha a sheet, sem precisar tocar no X
+  const handleDeleteNotification = (notificationId: string) => {
+    const isLastOne = notifications.length === 1
+
+    removeNotification(notificationId)
+
+    if (isLastOne) closeNotifications()
+  }
+
   const {
     moods,
     open,
@@ -129,7 +139,7 @@ export function MobileHeader() {
         notifications={notifications}
         isLoading={isLoadingNotifications}
         onCloseAction={closeNotifications}
-        onDeleteAction={removeNotification}
+        onDeleteAction={handleDeleteNotification}
       />
     </>
   )

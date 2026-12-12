@@ -45,10 +45,10 @@ export function DesktopShell() {
       <div className="relative h-full flex items-center justify-center gap-24 px-10">
         <aside className="w-[420px] shrink-0 flex flex-col gap-6">
           <Image
-            src="/wms_logo_hd.png"
+            src="/wms_logo_hd.webp"
             alt="WMS · Where's my skincare"
-            width={1311}
-            height={834}
+            width={840}
+            height={534}
             priority
             className="h-[168px] w-auto self-start"
           />

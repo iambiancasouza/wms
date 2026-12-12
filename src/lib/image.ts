@@ -1,8 +1,8 @@
 // Compressão de fotos no próprio aparelho, antes do envio. A foto da câmera
-// (3–5 MB, ~4000 px) vira um JPEG de algumas centenas de KB, sem diferença
-// visível no app: o maior lugar onde uma foto aparece tem ~350 px de largura,
-// e 1600 px cobre até a tela cheia de um celular de alta densidade.
-const DEFAULT_MAX_DIMENSION = 1600
+// (3–5 MB, ~4000 px) vira um JPEG de ~100 KB, sem diferença visível no app:
+// o maior lugar onde uma foto aparece é o card da coleção (~170×227 px), que
+// numa tela 3× pede ~510×680 px reais — 800 px no lado maior cobre isso.
+const DEFAULT_MAX_DIMENSION = 800
 const JPEG_QUALITY = 0.85
 const OUTPUT_TYPE = 'image/jpeg'
 

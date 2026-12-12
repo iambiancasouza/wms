@@ -162,12 +162,14 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#f0f5ed]">
+    // -mb-6 desconta parte do pb-28 do ClientLayout: o copyright termina
+    // ~12px acima da navbar quando a página rola até o fim
+    <div className="relative min-h-screen overflow-hidden bg-[#f0f5ed] -mb-6">
       <div className="fixed inset-0 pointer-events-none z-0">
         <StaticLeaves fadeTop opacity={0.7} />
       </div>
 
-      <div className="relative z-10 container mx-auto px-5 pt-2 pb-24">
+      <div className="relative z-10 container mx-auto px-5 pt-2">
         <div className="w-full max-w-3xl mx-auto flex flex-col gap-4">
           <PageHeader
             title="Meu Perfil"

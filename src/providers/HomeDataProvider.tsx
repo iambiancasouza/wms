@@ -19,6 +19,9 @@ const HomeDataContext = createContext<HomeDataContextData>({} as HomeDataContext
 
 export function HomeDataProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth()
+  // O id, e não o objeto user: o Supabase entrega um user novo a cada evento
+  // de login (ex.: renovação do token), o que recarregaria tudo à toa
+  const userId = user?.id
   const isMounted = useRef(true)
   const hasFetchedOnce = useRef(false)
 
@@ -51,14 +54,14 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
   const fetchData = useCallback(async (options?: { force?: boolean }) => {
     const forceRefresh = options?.force ?? false
 
-    if (!user || authLoading) return
+    if (!userId || authLoading) return
 
-    if (!forceRefresh && hydrateFromCache(user.id)) {
+    if (!forceRefresh && hydrateFromCache(userId)) {
       return
     }
 
     if (forceRefresh) {
-      clearHomeDataCache(user.id)
+      clearHomeDataCache(userId)
     }
 
     try {
@@ -67,8 +70,8 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
       }
 
       const [routinesData, productsData] = await Promise.allSettled([
-        getUserRoutines(user.id),
-        getActiveProducts(user.id)
+        getUserRoutines(userId),
+        getActiveProducts(userId)
       ])
 
       if (!isMounted.current) return
@@ -98,7 +101,7 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
       }
 
       if (routinesArray && productsArray) {
-        setHomeDataCache(user.id, {
+        setHomeDataCache(userId, {
           routines: routinesArray,
           completedDates: dates,
           allProducts: productsArray
@@ -114,11 +117,11 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
         setLoading(false)
       }
     }
-  }, [user, authLoading, hydrateFromCache])
+  }, [userId, authLoading, hydrateFromCache])
 
   useEffect(() => {
     if (!authLoading) {
-      if (user) {
+      if (userId) {
         fetchData()
       } else {
         setLoading(false)
@@ -129,7 +132,7 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
         clearHomeDataCache()
       }
     }
-  }, [user, authLoading, fetchData])
+  }, [userId, authLoading, fetchData])
 
   return (
     <HomeDataContext.Provider

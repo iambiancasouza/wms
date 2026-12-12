@@ -12,11 +12,14 @@ export type FavoriteProduct = Product & { uses: number }
 
 export function useFavorites() {
   const { user, isLoading: authLoading } = useAuth()
+  // O id, e não o objeto user: o Supabase entrega um user novo a cada evento
+  // de login (ex.: renovação do token), o que recarregaria tudo à toa
+  const userId = user?.id
   const [favorites, setFavorites] = useState<FavoriteProduct[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   const fetchFavorites = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setFavorites([])
       setIsLoading(false)
       return
@@ -40,7 +43,7 @@ export function useFavorites() {
     } finally {
       setIsLoading(false)
     }
-  }, [user])
+  }, [userId])
 
   useEffect(() => {
     if (authLoading) return
