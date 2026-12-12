@@ -67,13 +67,25 @@ export function useBarcodeScanner(
     detectingRef.current = detecting
   }, [onDetected, detecting])
 
+  // A câmera é aberta uma vez e reaproveitada enquanto a tela existir: pedir de
+  // novo (getUserMedia) faz alguns navegadores (Safari/PWA no iPhone, Chrome
+  // com "só desta vez") perguntarem a permissão outra vez
+  const streamRef = useRef<MediaStream | null>(null)
+  const detectorRef = useRef<BarcodeDetector | null>(null)
+
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+    }
+  }, [])
+
   useEffect(() => {
     const video = videoRef.current
     if (!enabled || !video) return
 
     let cancelled = false
     let timer: number | undefined
-    let stream: MediaStream | null = null
     let lastValue = ''
 
     const scan = async (detector: BarcodeDetector) => {
@@ -109,30 +121,37 @@ export function useBarcodeScanner(
         return
       }
 
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          }
-        })
-      } catch (error) {
-        if (cancelled) return
-        const name = (error as DOMException)?.name
-        setStatus(
-          name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error'
-        )
-        return
+      let stream = streamRef.current
+      const isLive = stream?.getVideoTracks().some(track => track.readyState === 'live')
+
+      if (!stream || !isLive) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            }
+          })
+        } catch (error) {
+          if (cancelled) return
+          const name = (error as DOMException)?.name
+          setStatus(
+            name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error'
+          )
+          return
+        }
+        // Guarda mesmo se cancelado no meio: a próxima ativação reaproveita
+        streamRef.current = stream
       }
 
-      if (cancelled) {
-        stream.getTracks().forEach(track => track.stop())
-        return
-      }
+      if (cancelled) return
 
-      video.srcObject = stream
+      stream.getTracks().forEach(track => {
+        track.enabled = true
+      })
+      if (video.srcObject !== stream) video.srcObject = stream
       await video.play().catch(() => {})
 
       const track = stream.getVideoTracks()[0] ?? null
@@ -143,12 +162,15 @@ export function useBarcodeScanner(
       setHasTorch(Boolean(capabilities?.torch))
       setIsTorchOn(false)
 
-      let detector: BarcodeDetector
-      try {
-        detector = await createDetector()
-      } catch {
-        if (!cancelled) setStatus('unsupported')
-        return
+      let detector = detectorRef.current
+      if (!detector) {
+        try {
+          detector = await createDetector()
+          detectorRef.current = detector
+        } catch {
+          if (!cancelled) setStatus('unsupported')
+          return
+        }
       }
 
       if (cancelled) return
@@ -161,9 +183,17 @@ export function useBarcodeScanner(
     return () => {
       cancelled = true
       window.clearTimeout(timer)
-      stream?.getTracks().forEach(track => track.stop())
+      // Só pausa: a câmera é desligada de vez ao sair da tela
+      const track = trackRef.current
+      if (track) {
+        track.applyConstraints({ advanced: [{ torch: false } as MediaTrackConstraintSet] })
+          .catch(() => {})
+      }
+      streamRef.current?.getTracks().forEach(t => {
+        t.enabled = false
+      })
+      video.pause()
       trackRef.current = null
-      video.srcObject = null
       setStatus('starting')
       setHasTorch(false)
       setIsTorchOn(false)
