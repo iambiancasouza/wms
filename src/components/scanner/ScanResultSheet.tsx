@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Check, Loader2, PencilLine, ScanLine } from 'lucide-react'
+import { Check, Loader2, Pencil, ScanLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -99,7 +99,7 @@ export function ScanResultSheet({
           text: 'Ainda não está no catálogo. Preencha nome e marca: na próxima leitura ele já é reconhecido.'
         }
       : {
-          icon: PencilLine,
+          icon: Pencil,
           title: 'Cadastro manual',
           text: 'Preencha nome e marca. Toque na câmera para adicionar uma foto.'
         }

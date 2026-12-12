@@ -8,7 +8,7 @@ import {
   Image as ImageIcon,
   Keyboard,
   Loader2,
-  PencilLine,
+  Pencil,
   Sparkles,
   Zap,
   ZapOff
@@ -107,9 +107,7 @@ interface Reading {
 // Cantos no verde-claro do botão principal da home
 const CORNER = 'absolute w-11 h-11 border-[#8ec5a0]'
 
-// Tela cheia sobre a câmera: lê o código de barras sozinha ou tira a foto da
-// embalagem para a IA ler. Fica acima do cabeçalho e da barra de navegação
-// (camada 101) e abaixo dos modais (105+)
+/* Tela cheia sobre a câmera: lê o código de barras sozinha ou tira a foto da embalagem para a IA ler. Fica acima do cabeçalho e da barra de navegação(camada 101) e abaixo dos modais (105+)*/
 export default function ScanProductPage() {
   const router = useRouter()
   const { user } = useAuth()
@@ -117,8 +115,7 @@ export default function ScanProductPage() {
   const galleryInputRef = useRef<HTMLInputElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const holeRef = useRef<HTMLSpanElement>(null)
-  // Recorte do vídeo: a câmera só aparece dentro do quadro, e fora dele fica
-  // o fundo do app. Começa escondido até medir o quadro
+  /* Recorte do vídeo: a câmera só aparece dentro do quadro, e fora dele fica o fundo do app. Começa escondido até medir o quadro*/
   const [videoClip, setVideoClip] = useState('inset(50%)')
   // Cada leitura ganha um número; respostas de uma leitura cancelada são ignoradas
   const readingIdRef = useRef(0)
@@ -568,7 +565,7 @@ export default function ScanProductPage() {
             aria-label="Cadastrar à mão"
             className={cn(WHITE_GLASS_ROUND_BUTTON, 'w-14 h-14')}
           >
-            <PencilLine className="w-[22px] h-[22px]" aria-hidden="true" />
+            <Pencil className="w-[22px] h-[22px]" aria-hidden="true" />
           </button>
           <input
             ref={galleryInputRef}
