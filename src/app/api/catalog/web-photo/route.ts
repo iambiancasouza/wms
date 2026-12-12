@@ -19,6 +19,8 @@ const SEARCH_TIMEOUT_MS = 6000
 // A SerpApi pode levar ~12 s quando a busca não está em cache
 const SERPAPI_TIMEOUT_MS = 15000
 const FETCH_TIMEOUT_MS = 6000
+// Miniatura que demora mais que isso fica de fora: não segura a resposta
+const THUMBNAIL_TIMEOUT_MS = 2500
 const MAX_REDIRECTS = 3
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024
 const MAX_THUMBNAIL_BYTES = 300 * 1024
@@ -27,6 +29,10 @@ const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const MAX_TEXT_LENGTH = 120
 const MAX_DOWNLOAD_TRIES = 3
 const MAX_CANDIDATES = 10
+// Miniaturas que o Gemini compara: menos imagens, resposta mais rápida
+const MAX_CHOICES = 6
+// Quando uma das buscas já trouxe fotos, a outra tem só mais isso para chegar
+const SECOND_SEARCH_GRACE_MS = 1000
 
 function cleanText(value: unknown) {
   if (typeof value !== 'string') return ''
@@ -76,7 +82,7 @@ async function searchSerpApi(query: string, apiKey: string) {
   return parseSerpApiImages(await response.json())
 }
 
-// Serper primeiro; SerpApi quando ele falha ou não está configurado
+// Serper primeiro; SerpApi quando ele recusa ou não está configurado
 async function searchImages(query: string) {
   const serperKey = process.env.SERPER_API_KEY?.trim()
   const serpApiKey = process.env.SERPAPI_API_KEY?.trim()
@@ -85,8 +91,10 @@ async function searchImages(query: string) {
     try {
       return await searchSerper(query, serperKey)
     } catch (error) {
-      if (!serpApiKey) throw error
-      console.warn('Serper falhou, usando a SerpApi:', error)
+      // Só a recusa (créditos, chave) vai para a SerpApi: depois de um Serper
+      // lento, os até 15 s dela deixariam a resposta longa demais
+      if (!serpApiKey || !(error instanceof SearchLimitError)) throw error
+      console.warn('Serper recusou, usando a SerpApi:', error)
     }
   }
   if (!serpApiKey) {
@@ -97,16 +105,31 @@ async function searchImages(query: string) {
   return searchSerpApi(query, serpApiKey)
 }
 
+// Espera as buscas, mas não a mais lenta: o Serper às vezes segura uma delas
+// até o tempo limite. A que não chegou a tempo conta como falha
+async function settleWithGrace<T>(searches: Promise<T>[]) {
+  const settled = searches.map(search => Promise.allSettled([search]).then(([result]) => result))
+  const firstSuccess = Promise.any(searches)
+  const all = Promise.all(settled)
+  await Promise.race([
+    all,
+    firstSuccess.then(() => new Promise(resolve => setTimeout(resolve, SECOND_SEARCH_GRACE_MS)))
+  ]).catch(() => all)
+
+  const late: PromiseSettledResult<T> = { status: 'rejected', reason: new Error('Busca lenta') }
+  return Promise.all(settled.map(result => Promise.race([result, Promise.resolve(late)])))
+}
+
 // Baixa uma imagem seguindo redirecionamentos e conferindo cada endereço: um
 // link externo não pode levar o servidor para a rede interna
-async function fetchImage(url: string, maxBytes: number) {
+async function fetchImage(url: string, maxBytes: number, timeoutMs = FETCH_TIMEOUT_MS) {
   let current = url
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!isSafePublicUrl(current)) return null
 
     const response = await fetch(current, {
       redirect: 'manual',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: 'no-store',
       headers: { 'User-Agent': 'Mozilla/5.0 (WMS skincare tracker)' }
     })
@@ -187,7 +210,7 @@ export async function POST(request: NextRequest) {
     // A busca simples traz mais fotos de catálogo (fundo branco); "ambientada"
     // é como as lojas chamam a foto com cenário. As duas juntas, sem repetir
     const query = [brand, name].filter(Boolean).join(' ')
-    const results = await Promise.allSettled([
+    const results = await settleWithGrace([
       searchImages(`${query} ambientada`),
       searchImages(query)
     ])
@@ -207,12 +230,12 @@ export async function POST(request: NextRequest) {
 
     // Miniaturas (pequenas e rápidas) para o Gemini comparar com a foto
     const thumbnails = await Promise.all(
-      found.map(image => fetchImage(image.thumbnailUrl, MAX_THUMBNAIL_BYTES).catch(() => null))
+      found.map(image => fetchImage(image.thumbnailUrl, MAX_THUMBNAIL_BYTES, THUMBNAIL_TIMEOUT_MS).catch(() => null))
     )
     const candidates = found.flatMap((image, index) => {
       const thumbnail = thumbnails[index]
       return thumbnail ? [{ image, thumbnail }] : []
-    })
+    }).slice(0, MAX_CHOICES)
     if (candidates.length === 0) return new NextResponse(null, { status: 204 })
 
     const choiceBody = await generateContent({
@@ -235,10 +258,15 @@ export async function POST(request: NextRequest) {
     // Da mais bonita para a menos: se o site recusar o download ou a foto
     // grande tiver texto, tenta a próxima
     const choices = parsePhotoChoices(getGeminiText(choiceBody), candidates.length)
-    for (const choice of choices.slice(0, MAX_DOWNLOAD_TRIES)) {
-      const full = await fetchImage(candidates[choice].image.imageUrl, MAX_IMAGE_BYTES).catch(
-        () => null
+    // Baixa as primeiras de uma vez; a conferência (que gasta cota do Gemini)
+    // continua uma por vez, na ordem
+    const downloads = choices
+      .slice(0, MAX_DOWNLOAD_TRIES)
+      .map(choice =>
+        fetchImage(candidates[choice].image.imageUrl, MAX_IMAGE_BYTES).catch(() => null)
       )
+    for (const download of downloads) {
+      const full = await download
       if (full && (await passesCheck(full))) {
         return new NextResponse(full.bytes, {
           headers: { 'Content-Type': full.contentType, 'Cache-Control': 'no-store' }

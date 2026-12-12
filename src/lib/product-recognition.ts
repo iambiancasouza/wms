@@ -67,8 +67,7 @@ function comparable(text: string) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }
 
-// O título do rótulo nem sempre diz o que o produto é ("Cuide-se Bem Boa
-// Noite" é um body splash): põe o tipo na frente quando o nome não o traz
+// O título do rótulo nem sempre diz o que o produto é ("Cuide-se Bem Boa Noite" é um body splash): põe o tipo na frente quando o nome não o traz
 function withType(name: string, type: string | null) {
   if (!type || comparable(name).includes(comparable(type))) return name
   return `${type} ${name}`
@@ -131,8 +130,7 @@ export function parseRecognition(text: string | null): RecognizedProduct | null 
   }
 }
 
-// Só endereços https com nome de domínio público: o servidor não deve buscar
-// páginas da rede interna (IPs, localhost) a partir de links vindos de fora
+// Só endereços https com nome de domínio público: o servidor não deve buscar páginas da rede interna (IPs, localhost) a partir de links vindos de fora 
 export function isSafePublicUrl(value: string) {
   let url: URL
   try {
@@ -147,9 +145,15 @@ export function isSafePublicUrl(value: string) {
     host.includes('.') &&
     !host.endsWith('.local') &&
     !host.endsWith('.internal') &&
-    !/^[\d.]+$/.test(host) &&
+    !isNumericAddress(host) &&
     !host.startsWith('[')
   )
+}
+
+// Endereço feito só de números e pontos, ou seja, um IP (ex.: 192.168.0.1)
+function isNumericAddress(host: string) {
+  const allowed = '0123456789.'
+  return host.length > 0 && [...host].every(char => allowed.includes(char))
 }
 
 // Imagem de produto achada pela busca de imagens (Serper / Google Imagens)
@@ -162,8 +166,7 @@ const MAX_WEB_IMAGES = 8
 // Menor que isso fica borrado como capa
 const MIN_WEB_IMAGE_SIDE = 400
 
-// Sites em Next.js servem a foto por um proxy (/_next/image?url=…) que recusa
-// acesso direto: usa o endereço original que vai dentro dele
+// Sites em Next.js servem a foto por um proxy (/_next/image?url=…) que recusa acesso direto: usa o endereço original que vai dentro dele 
 function unwrapImageProxy(value: string) {
   try {
     const url = new URL(value)
@@ -269,9 +272,7 @@ export const PHOTO_CHOICE_SCHEMA = {
   required: ['candidates']
 }
 
-// Avaliação de cada candidata -> índices das que servem (mesmo produto, sem
-// texto, mãos ou montagem): primeiro as fotos ambientadas, depois as de fundo
-// liso, cada grupo da mais bonita para a menos bonita
+// Avaliação de cada candidata -> índices das que servem (mesmo produto, sem texto, mãos ou montagem): primeiro as fotos ambientadas, depois as de fundo liso, cada grupo da mais bonita para a menos bonita
 export function parsePhotoChoices(text: string | null, count: number): number[] {
   if (!text) return []
   let candidates: unknown
