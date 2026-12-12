@@ -3,7 +3,6 @@
 import Image from 'next/image'
 import { Camera, Moon, Sun, Upload, type LucideIcon } from 'lucide-react'
 import { Label } from '@/components/ui/label'
-import { GLASS_CHIP } from '@/components/profile/glass'
 import { cn } from '@/lib/utils'
 
 // Peças do cadastro de produto, usadas no formulário completo e na tela de
@@ -176,7 +175,7 @@ export function CoverHeader({ imageUrl, onPickPhotoAction, text }: CoverHeaderPr
 }
 
 // No lugar do título da página: de onde vieram os dados (IA, catálogo…), com
-// a mesma altura da linha de título das outras páginas
+// o mesmo ícone e texto do título das outras páginas
 export function SourceHeader({
   icon: Icon,
   children,
@@ -187,17 +186,9 @@ export function SourceHeader({
   id?: string
 }) {
   return (
-    <div className="relative z-10 flex items-center h-10 mb-6">
-      <h1
-        id={id}
-        className={cn(
-          'inline-flex items-center gap-2 h-10 pl-3 pr-4 rounded-full font-poppins text-[15px] font-semibold text-[#2f5a40]',
-          GLASS_CHIP
-        )}
-      >
-        <span className="w-7 h-7 -ml-0.5 rounded-full flex items-center justify-center bg-[#dcebe1] text-[#3a6b4d]">
-          <Icon className="w-4 h-4" aria-hidden="true" />
-        </span>
+    <div className="relative z-10 flex items-center h-10 mb-3">
+      <h1 id={id} className="flex items-center gap-2 text-xl font-bold text-[#3a6b4d]">
+        <Icon className="w-6 h-6" aria-hidden="true" />
         {children}
       </h1>
     </div>

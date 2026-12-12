@@ -131,7 +131,14 @@ export function ReadingScreen({
         </div>
       </div>
 
-      <section aria-live="polite" className={WHITE_SHEET}>
+      <section
+        aria-live="polite"
+        // Fundo da leitura é quase branco: borda branca mais grossa e sombra mais marcada separam a folha
+        className={cn(
+          WHITE_SHEET,
+          'border-x-[2.5px] border-t-[2.5px] border-white bg-white/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.6),rgba(255,255,255,0.15)_55%,rgba(255,255,255,0.35))] backdrop-blur-xl shadow-[inset_0_1px_1px_#ffffff,inset_0_0_24px_rgba(255,255,255,0.35),0_-10px_30px_rgba(31,42,34,0.12)]'
+        )}
+      >
         <div className="max-w-md mx-auto px-[22px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] flex flex-col gap-4">
           {failure ? (
             <>

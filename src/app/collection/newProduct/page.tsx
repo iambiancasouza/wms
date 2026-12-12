@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PencilLine, Upload, Loader2, ChevronLeft, Calendar } from 'lucide-react'
+import { Upload, Loader2, ChevronLeft, Calendar, Pencil } from 'lucide-react'
 import {
   CoverHeader,
   FieldLabel,
@@ -168,7 +168,7 @@ function NewProductForm() {
       <StaticLeaves />
 
       {prefill.fromAi ? (
-        <SourceHeader icon={PencilLine}>Editar</SourceHeader>
+        <SourceHeader icon={Pencil}>Editar</SourceHeader>
       ) : (
         <div className="flex items-center gap-2 mb-6 relative z-10">
           <Link href="/collection/products">
