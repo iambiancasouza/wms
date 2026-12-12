@@ -36,7 +36,9 @@ async function uploadProductImage(userId: string, originalFile: File) {
 
   const { error } = await supabase.storage
     .from(PRODUCT_IMAGES_BUCKET)
-    .upload(path, file, { contentType: file.type })
+    // Cada foto tem nome único (trocar a foto gera outro arquivo), então o
+    // navegador pode guardá-la por 1 ano sem risco de mostrar uma versão velha
+    .upload(path, file, { contentType: file.type, cacheControl: '31536000' })
   if (error) throw error
 
   return supabase.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path).data

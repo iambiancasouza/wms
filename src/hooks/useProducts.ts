@@ -14,6 +14,9 @@ import { normalizeCategoryKey } from '@/lib/category'
 
 export function useProducts(query: string, selectedCategory: string) {
   const { user, isLoading: authLoading } = useAuth()
+  // O id, e não o objeto user: o Supabase entrega um user novo a cada evento
+  // de login (ex.: renovação do token), o que recarregaria a coleção à toa
+  const userId = user?.id
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -23,7 +26,7 @@ export function useProducts(query: string, selectedCategory: string) {
   const [isProcessing, setIsProcessing] = useState(false)
 
   const fetchProducts = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setProducts([])
       setIsLoading(false)
       return
@@ -43,7 +46,7 @@ export function useProducts(query: string, selectedCategory: string) {
     } finally {
       setIsLoading(false)
     }
-  }, [user])
+  }, [userId])
 
   useEffect(() => {
     if (authLoading) return
