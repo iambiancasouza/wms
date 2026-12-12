@@ -105,6 +105,17 @@ export default function PrivacyPage() {
               <b>Google:</b> somente se você escolher entrar com a conta Google.
             </>,
             <>
+              <b>Google Gemini:</b> quando você usa a leitura por foto no
+              cadastro de produto, a foto da embalagem é enviada ao Gemini para
+              ler marca e nome. O Google pode usar esse conteúdo para melhorar os
+              serviços dele, então evite fotografar documentos ou pessoas.
+            </>,
+            <>
+              <b>Serper e SerpApi:</b> na mesma leitura por foto, recebem só a
+              marca e o nome lidos do produto, para buscar uma foto dele na
+              internet.
+            </>,
+            <>
               <b>Serviços de notificação</b> do seu navegador ou sistema (como
               Apple e Google): recebem apenas o conteúdo das notificações
               enviadas a você.

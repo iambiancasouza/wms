@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
+import { ScanLine, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CtaSheen, HOME_CTA_CLASS } from '@/components/home/cta'
 
 const MotionLink = motion.create(Link)
 
-const ACTIONS = [
-  { href: '/collection/newProduct', label: 'Produto', fromX: 36 },
+const ACTIONS: { href: string; label: string; fromX: number; icon?: LucideIcon }[] = [
+  // Produto abre o scanner; de lá dá para cadastrar sem código
+  { href: '/collection/scan', label: 'Produto', fromX: 36, icon: ScanLine },
   { href: '/collection/newProcedure', label: 'Procedimento', fromX: -36 }
 ]
 
@@ -67,7 +69,7 @@ export function AddActions({ sizeClassName }: Props) {
       <AnimatePresence initial={false}>
         {isOpen && (
           <div key="actions" className="[grid-area:1/1] grid grid-cols-2 gap-2">
-            {ACTIONS.map(({ href, label, fromX }) => (
+            {ACTIONS.map(({ href, label, fromX, icon: Icon }) => (
               <MotionLink
                 key={href}
                 href={href}
@@ -85,8 +87,9 @@ export function AddActions({ sizeClassName }: Props) {
                   transition: { duration: 0.22, ease: 'easeIn' }
                 }}
                 whileTap={{ scale: 0.97 }}
-                className={cn(sizeClassName, GLASS_PILL)}
+                className={cn(sizeClassName, GLASS_PILL, 'gap-1.5')}
               >
+                {Icon && <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
                 {label}
               </MotionLink>
             ))}

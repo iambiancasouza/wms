@@ -154,17 +154,24 @@ Foi pensado para o celular. Pode ser instalado na tela inicial, envia lembretes 
 
 > Em `localhost`, o service worker não é registrado e não guarda nada em cache. Para testar o modo offline ou o push, use a build de produção (`npm run build && npm run start`) ou o ambiente da Vercel.
 
+> **Câmera do scanner no celular:** o navegador só libera a câmera em `https` (ou em `localhost`). Pelo IP da rede (`http://192.168...:3000`) a tela do scanner avisa que a página não é segura. Para testar no celular com o `npm run dev` rodando, abra um túnel https temporário: no VS Code, aba **Portas** › **Encaminhar uma porta** › `3000` (endereço `https://...devtunnels.ms`), ou em outro terminal `npx cloudflared tunnel --url http://localhost:3000` (endereço `https://...trycloudflare.com`; se der erro 429, tente de novo em alguns minutos). O `next.config.mjs` já libera os dois domínios no modo dev. Com visibilidade pública, o endereço fica aberto a qualquer um enquanto o túnel existir: feche ao terminar.
+
 ## Variáveis de ambiente
 
 | Variável | Uso | Onde é lida |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase | navegador e servidor |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase | navegador e servidor |
-| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`) que ignora o RLS | só servidor: exclusão de conta e lembretes |
+| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`) que ignora o RLS | só servidor: exclusão de conta, lembretes e catálogo do scanner |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Chave pública VAPID para inscrever o aparelho no push | navegador e servidor |
 | `VAPID_PRIVATE_KEY` | Chave privada VAPID para assinar os envios | só servidor |
 | `VAPID_SUBJECT` | Contato do remetente do push (`mailto:...` ou URL) | só servidor |
 | `CRON_SECRET` | Senha que o `pg_cron` envia para a rota de lembretes | só servidor |
+| `COSMOS_TOKEN` | Token do Bluesoft Cosmos (opcional): sem ele, o scanner consulta só o Open Beauty Facts | só servidor |
+| `GEMINI_API_KEY` | Chave da API do Gemini (Google AI Studio): lê a foto da embalagem no scanner e escolhe a foto da internet | só servidor |
+| `GEMINI_MODEL` | Modelo do Gemini (opcional, padrão `gemini-flash-lite-latest`) | só servidor |
+| `SERPAPI_API_KEY` | Chave da [SerpApi](https://serpapi.com) (opcional): reserva da busca de imagens, usada quando o Serper falha ou acaba | só servidor |
+| `SERPER_API_KEY` | Chave do [Serper](https://serper.dev) (busca de imagens do Google) para a foto da internet no scanner (opcional: sem ela, o produto lido pela IA fica sem foto) | só servidor |
 
 Para gerar um par de chaves VAPID:
 
@@ -226,13 +233,18 @@ Os testes (`*.test.ts`, ao lado de cada módulo) cobrem as regras de `src/lib`: 
 | `/collection` | Logado | Redireciona para `/collection/products` |
 | `/collection/products` | Logado | Produtos (`?q=` busca, `?category=` filtro) |
 | `/collection/procedures` | Logado | Procedimentos (`?q=` busca, `?status=upcoming\|done`) |
-| `/collection/newProduct`, `/collection/newProcedure` | Logado | Cadastro de produto e de procedimento |
+| `/collection/newProduct`, `/collection/newProcedure` | Logado | Cadastro de produto e de procedimento (`newProduct` aceita `?barcode=&name=&brand=&category=&image=`, `?photo=1` e `?ai=1`, vindos do scanner) |
+| `/collection/scan` | Logado | Scanner em tela cheia: lê o código de barras ou tira a foto da embalagem para a IA ler e cadastrar o produto |
 | `/routines` | Logado | Sequência, linha do tempo e calendário de rotinas |
 | `/favorites` | Logado | Produtos favoritos |
 | `/profile` | Logado | Perfil, números, notificações e conta |
 | `/profile/finished` | Logado | Histórico de produtos terminados |
 | `/privacidade`, `/termos` | Público | Política de privacidade e Termos de uso |
 | `/api/account` (`DELETE`) | Token da sessão | Exclui a conta de quem chamou |
+| `/api/catalog/[barcode]` (`GET`) | Token da sessão | Busca o produto no catálogo e, se não houver, no Open Beauty Facts e no Cosmos, guardando o resultado |
+| `/api/catalog` (`POST`) | Token da sessão | Adiciona ao catálogo um código cadastrado à mão (sem foto) |
+| `/api/catalog/recognize` (`POST`) | Token da sessão | Lê a foto da embalagem com o Gemini: marca, nome, categoria e posição do produto na foto |
+| `/api/catalog/web-photo` (`POST`) | Token da sessão | Foto do produto na internet: busca de imagens pelo Serper e o Gemini escolhe, comparando com a foto da pessoa, a que é o mesmo produto em foto limpa; devolve a imagem (204 sem foto, 429 quando a cota gratuita acabou), nada é guardado |
 | `/api/cron/notifications` | `CRON_SECRET` | Calcula e envia os lembretes |
 
 ## Banco de dados
