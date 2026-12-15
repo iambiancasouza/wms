@@ -1,6 +1,6 @@
 # Where's My Skincare (WMS)
 
-<p><a href="README.md"><img alt="Switch to English" src="https://img.shields.io/badge/EN-D4D4D8?style=for-the-badge"></a> <img alt="PT-BR" src="https://img.shields.io/badge/PT--BR-27272A?style=for-the-badge"></p>
+<p><a href="README.md"><img alt="Switch to English" src="https://img.shields.io/badge/EN-6B7280?style=for-the-badge"></a> <img alt="PT-BR" src="https://img.shields.io/badge/PT--BR-3A6B4D?style=for-the-badge"></p>
 
 PWA para organizar o autocuidado com a pele: coleção de produtos, rotinas da manhã e da noite, procedimentos estéticos, favoritos, histórico de produtos terminados e o registro diário de como a pele está.
 
