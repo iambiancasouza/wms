@@ -3,8 +3,8 @@ import { createAdminClient, type AdminClient } from '@/lib/supabase/admin'
 import {
   isValidBarcode,
   normalizeBarcode,
-  parseCosmos,
   parseOpenBeautyFacts,
+  parseSi5,
   type CatalogProduct,
   type CatalogSource
 } from '@/lib/catalog'
@@ -58,29 +58,25 @@ async function lookupOpenBeautyFacts(barcode: string) {
   return parseOpenBeautyFacts(barcode, body)
 }
 
-// Só consulta se houver token configurado (plano gratuito do Cosmos)
-async function lookupCosmos(barcode: string) {
-  const token = process.env.COSMOS_TOKEN?.trim()
+// Só consulta se houver token configurado (plano gratuito: 30 consultas por dia)
+async function lookupSi5(barcode: string) {
+  const token = process.env.SI5_TOKEN?.trim()
   if (!token) {
-    console.warn('Catálogo: COSMOS_TOKEN não configurado, Cosmos ignorado')
+    console.warn('Catálogo: SI5_TOKEN não configurado, SI5 ignorado')
     return null
   }
 
   const body = await fetchJson(
-    'cosmos',
-    `https://api.cosmos.bluesoft.com.br/gtins/${barcode}.json`,
-    {
-      'X-Cosmos-Token': token,
-      'User-Agent': 'Cosmos-API-Request',
-      'Content-Type': 'application/json'
-    }
+    'si5',
+    `https://global.si5.com.br/api/produtos/${barcode}`,
+    { Authorization: `Bearer ${token}`, Accept: 'application/json' }
   )
-  return parseCosmos(barcode, body)
+  return parseSi5(barcode, body)
 }
 
 const SOURCES: [CatalogSource, (barcode: string) => Promise<CatalogProduct | null>][] = [
   ['openbeautyfacts', lookupOpenBeautyFacts],
-  ['cosmos', lookupCosmos]
+  ['si5', lookupSi5]
 ]
 
 // Copia a foto externa para o Storage do app: o next/image só aceita fotos do

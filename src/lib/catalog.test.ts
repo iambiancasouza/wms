@@ -3,8 +3,8 @@ import {
   guessCategory,
   isValidBarcode,
   normalizeBarcode,
-  parseCosmos,
   parseOpenBeautyFacts,
+  parseSi5,
   tidyProductText
 } from '@/lib/catalog'
 
@@ -114,12 +114,14 @@ describe('parseOpenBeautyFacts', () => {
   })
 })
 
-describe('parseCosmos', () => {
-  it('lê descrição, marca e miniatura', () => {
-    const product = parseCosmos('7891000315507', {
-      description: 'PROTETOR SOLAR FACIAL FPS 60',
-      brand: { name: 'EPISOL' },
-      thumbnail: 'https://cdn-cosmos.bluesoft.com.br/x.png'
+describe('parseSi5', () => {
+  it('lê nome, marca e foto', () => {
+    const product = parseSi5('7891000315507', {
+      codbar: '7891000315507',
+      produto: 'PROTETOR SOLAR FACIAL FPS 60',
+      marca: 'EPISOL',
+      categoria: 'Farmácia',
+      imagem_url: 'https://global.si5.com.br/img/78/91/7891000315507.webp'
     })
 
     expect(product).toEqual({
@@ -127,12 +129,24 @@ describe('parseCosmos', () => {
       name: 'Protetor Solar Facial FPS 60',
       brand: 'Episol',
       category: 'protecao',
-      imageUrl: 'https://cdn-cosmos.bluesoft.com.br/x.png'
+      imageUrl: 'https://global.si5.com.br/img/78/91/7891000315507.webp'
     })
   })
 
-  it('devolve null sem descrição', () => {
-    expect(parseCosmos('1', { brand: { name: 'X' } })).toBeNull()
-    expect(parseCosmos('1', null)).toBeNull()
+  it('usa a categoria do SI5 só quando o nome não diz nada', () => {
+    const categoria = 'Máscara De Tratamento'
+    expect(parseSi5('1', { produto: 'Toner Propolis', categoria })?.category).toBe('tonico')
+    expect(parseSi5('1', { produto: 'Propolis Synergy', categoria })?.category).toBe('mascara')
+  })
+
+  it('aceita marca e foto nulas', () => {
+    expect(
+      parseSi5('1', { produto: 'Creme X', marca: null, categoria: null, imagem_url: null })
+    ).toMatchObject({ brand: null, imageUrl: null })
+  })
+
+  it('devolve null sem nome', () => {
+    expect(parseSi5('1', { marca: 'X' })).toBeNull()
+    expect(parseSi5('1', null)).toBeNull()
   })
 })

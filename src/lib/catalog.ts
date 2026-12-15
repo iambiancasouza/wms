@@ -10,7 +10,7 @@ export interface CatalogProduct {
   imageUrl: string | null
 }
 
-export type CatalogSource = 'openbeautyfacts' | 'cosmos' | 'usuario'
+export type CatalogSource = 'openbeautyfacts' | 'si5' | 'usuario'
 
 // Só dígitos, sem espaços ou traços. UPC-A (12 dígitos, produtos americanos)
 // vira EAN-13 com um 0 na frente: é o mesmo código, no formato que as bases usam
@@ -135,25 +135,27 @@ export function parseOpenBeautyFacts(
   }
 }
 
-// Resposta de https://api.cosmos.bluesoft.com.br/gtins/<código>.json
-export function parseCosmos(barcode: string, body: unknown): CatalogProduct | null {
+// Resposta de https://global.si5.com.br/api/produtos/<código>
+export function parseSi5(barcode: string, body: unknown): CatalogProduct | null {
   const product = body as {
-    description?: unknown
-    thumbnail?: unknown
-    brand?: { name?: unknown } | null
-    gpc?: { description?: unknown } | null
+    produto?: unknown
+    marca?: unknown
+    categoria?: unknown
+    imagem_url?: unknown
   } | null
 
-  const name = asText(product?.description)
+  const name = asText(product?.produto)
   if (!name) return null
 
-  const brand = asText(product?.brand?.name)
+  const brand = asText(product?.marca)
 
   return {
     barcode,
     name: tidyProductText(name),
     brand: brand ? tidyProductText(brand) : null,
-    category: guessCategory([name, asText(product?.gpc?.description)]),
-    imageUrl: asText(product?.thumbnail)
+    // A categoria do SI5 erra bastante (tônico como "Máscara De Tratamento"):
+    // só vale quando o nome não diz nada
+    category: guessCategory([name]) ?? guessCategory([asText(product?.categoria)]),
+    imageUrl: asText(product?.imagem_url)
   }
 }

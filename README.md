@@ -54,7 +54,7 @@ Feito para o celular: pode ser instalado na tela inicial, envia lembretes por pu
 
 Cadastro de produtos com **IA integrada** (Google Gemini): a câmera em tela cheia, que fica aberta entre leituras, identifica o produto e preenche o cadastro sozinha.
 
-1. **Código de barras:** procura no catálogo próprio (`product_catalog`) e, se não achar, no Open Beauty Facts e no Bluesoft Cosmos; o resultado é guardado no catálogo e preenche o cadastro.
+1. **Código de barras:** procura no catálogo próprio (`product_catalog`) e, se não achar, no Open Beauty Facts e no SI5 Global; o resultado é guardado no catálogo e preenche o cadastro.
 2. **Foto da embalagem:** se o código não for encontrado (ou não houver código), a pessoa fotografa o produto e o Gemini lê marca, nome e categoria.
 3. **Foto da internet:** o servidor busca imagens do produto (Serper, com SerpApi de reserva) e o Gemini escolhe a que mostra o mesmo produto em foto limpa. Sem chave de busca, o cadastro fica com a foto tirada pela pessoa.
 
@@ -110,7 +110,7 @@ Mosaico dos favoritos, ordenado pelo uso em rotinas; o mais usado ganha destaque
 | Datas | date-fns (`pt-BR`) |
 | Backend | Supabase: Auth, Postgres com RLS, Storage, `pg_cron`, `pg_net` |
 | Push | Web Push com VAPID (`web-push`) e service worker próprio |
-| Scanner | `barcode-detector`, Gemini (leitura da foto), Serper / SerpApi (busca de imagens), Open Beauty Facts e Bluesoft Cosmos (catálogos) |
+| Scanner | `barcode-detector`, Gemini (leitura da foto), Serper / SerpApi (busca de imagens), Open Beauty Facts e SI5 Global (catálogos) |
 | Feedback | Sonner |
 | Métricas | Vercel Analytics |
 | Testes | Vitest |
@@ -148,7 +148,7 @@ O navegador só libera a câmera em `https` ou em `localhost`. Opções:
 | `CRON_SECRET` | Senha enviada pelo `pg_cron` à rota de lembretes | servidor |
 | `GEMINI_API_KEY` | Google AI Studio: lê a foto da embalagem e escolhe a foto da internet | servidor |
 | `GEMINI_MODEL` | Opcional, padrão `gemini-flash-lite-latest` | servidor |
-| `COSMOS_TOKEN` | Opcional: Bluesoft Cosmos; sem ele, só o Open Beauty Facts é consultado | servidor |
+| `SI5_TOKEN` | Opcional: SI5 Global; sem ele, só o Open Beauty Facts é consultado | servidor |
 | `SERPER_API_KEY` | Opcional: [Serper](https://serper.dev), busca da foto na internet | servidor |
 | `SERPAPI_API_KEY` | Opcional: [SerpApi](https://serpapi.com), reserva quando o Serper falha ou esgota | servidor |
 
@@ -216,7 +216,7 @@ Os testes ficam ao lado de cada módulo (`*.test.ts`) e cobrem as funções pura
 | `/profile`, `/profile/finished` | Logado | Perfil e produtos terminados |
 | `/privacidade`, `/termos` | Público | Política de privacidade e Termos de uso |
 | `DELETE /api/account` | Sessão | Exclui a conta de quem chamou |
-| `GET /api/catalog/[barcode]` | Sessão | Busca no catálogo, no Open Beauty Facts e no Cosmos, guardando o resultado |
+| `GET /api/catalog/[barcode]` | Sessão | Busca no catálogo, no Open Beauty Facts e no SI5, guardando o resultado |
 | `POST /api/catalog` | Sessão | Adiciona ao catálogo um código cadastrado à mão |
 | `POST /api/catalog/recognize` | Sessão | Lê a foto da embalagem com o Gemini |
 | `POST /api/catalog/web-photo` | Sessão | Busca e escolhe a foto do produto na internet (204 sem foto, 429 cota esgotada; nada é guardado) |
