@@ -69,31 +69,12 @@ function getCardStyle(rgb: string, isSelected: boolean): CSSProperties {
   }
 }
 
-const SIZES = {
-  md: {
-    card: 'h-[104px] rounded-[22px] gap-2.5',
-    circle: 'w-11 h-11',
-    icon: 'w-[22px] h-[22px]',
-    label: 'text-[13px]',
-    check: 'top-2 right-2 w-[18px] h-[18px]'
-  },
-  // Painel do notebook (cabe na altura dos cartões Diurna/Noturna)
-  sm: {
-    card: 'h-full min-h-0 rounded-[18px] gap-1.5',
-    circle: 'w-[34px] h-[34px]',
-    icon: 'w-[18px] h-[18px]',
-    label: 'text-xs',
-    check: 'top-1.5 right-1.5 w-4 h-4'
-  }
-}
-
 interface Props {
   mood: SkinMood
   label: string
   isSelected: boolean
   // Já há 2 escolhidos e este não é um deles
   isDimmed: boolean
-  size?: keyof typeof SIZES
   onToggleAction: (mood: SkinMood) => void
 }
 
@@ -102,11 +83,9 @@ export function SkinMoodCard({
   label,
   isSelected,
   isDimmed,
-  size = 'md',
   onToggleAction
 }: Props) {
   const { icon: Icon, color, rgb, iconCircle } = MOOD_VISUALS[mood]
-  const styles = SIZES[size]
 
   return (
     <button
@@ -114,14 +93,14 @@ export function SkinMoodCard({
       aria-pressed={isSelected}
       onClick={() => onToggleAction(mood)}
       style={getCardStyle(rgb, isSelected)}
-      className={`relative border-[1.5px] backdrop-blur-md backdrop-saturate-150 flex flex-col items-center justify-center transition-all duration-200 active:scale-95 ${
-        styles.card
-      } ${isDimmed ? 'opacity-55' : ''}`}
+      className={`relative h-[104px] rounded-[22px] gap-2.5 border-[1.5px] backdrop-blur-md backdrop-saturate-150 flex flex-col items-center justify-center transition-all duration-200 active:scale-95 ${
+        isDimmed ? 'opacity-55' : ''
+      }`}
     >
       {isSelected && (
         <span
           aria-hidden="true"
-          className={`absolute rounded-full flex items-center justify-center ${styles.check}`}
+          className="absolute top-2 right-2 w-[18px] h-[18px] rounded-full flex items-center justify-center"
           style={{
             background: iconCircle?.selected ?? color,
             color: iconCircle?.selectedIcon ?? '#ffffff'
@@ -132,7 +111,7 @@ export function SkinMoodCard({
       )}
 
       <span
-        className={`rounded-full flex items-center justify-center transition-all duration-200 ${styles.circle}`}
+        className="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200"
         style={{
           background: isSelected
             ? (iconCircle?.selected ?? color)
@@ -140,10 +119,10 @@ export function SkinMoodCard({
           color: isSelected ? (iconCircle?.selectedIcon ?? '#ffffff') : color
         }}
       >
-        <Icon className={styles.icon} strokeWidth={1.8} aria-hidden="true" />
+        <Icon className="w-[22px] h-[22px]" strokeWidth={1.8} aria-hidden="true" />
       </span>
 
-      <span className={`font-semibold text-gray-700 ${styles.label}`}>
+      <span className="text-[13px] font-semibold text-gray-700">
         {label}
       </span>
     </button>

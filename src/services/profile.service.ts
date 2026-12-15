@@ -58,7 +58,7 @@ async function getTopProducts(
 
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, brand, image_url')
+    .select('id, name, image_url')
     .eq('user_id', userId)
     .in('id', topIds)
 
@@ -71,7 +71,6 @@ async function getTopProducts(
     return {
       id,
       name: product?.name ?? 'Produto',
-      brand: product?.brand || null,
       imageUrl: product?.image_url || null,
       uses: uses.get(id) ?? 0
     }

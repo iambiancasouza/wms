@@ -51,7 +51,6 @@ export interface ProfileStats {
 export interface TopProduct {
   id: string
   name: string
-  brand: string | null
   imageUrl: string | null
   uses: number
 }

@@ -86,13 +86,11 @@ const EMPTY_DRAFT: ScanDraft = {
   name: '',
   brand: '',
   category: null,
-  imageUrl: null,
-  photo: null
+  imageUrl: null
 }
 
 // Foto em leitura pela IA e o que já se sabe dela
 interface Reading {
-  photo: File
   url: string
   step: ReadingStep
   box: ProductBox | null
@@ -231,7 +229,6 @@ export default function ScanProductPage() {
   const startReading = async (photo: File) => {
     const id = ++readingIdRef.current
     setReading({
-      photo,
       url: URL.createObjectURL(photo),
       step: 'reading',
       box: null,

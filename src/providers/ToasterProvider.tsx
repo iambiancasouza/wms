@@ -33,7 +33,6 @@ const toastVariants: Variants = {
 }
 
 interface CustomToastProps {
-  id: string | number
   title: string
   icon: React.ReactNode
   type: 'success' | 'error' | 'default'
@@ -118,9 +117,8 @@ export function ToasterProvider() {
 
 export const showToast = {
   success: (title: string) => {
-    toast.custom((t) => (
+    toast.custom(() => (
       <CustomToastContent
-        id={t}
         title={title}
         icon={<CheckCircle className="w-5 h-5" />}
         type="success"
@@ -129,9 +127,8 @@ export const showToast = {
   },
 
   error: (title: string) => {
-    toast.custom((t) => (
+    toast.custom(() => (
       <CustomToastContent
-        id={t}
         title={title}
         icon={<AlertTriangle className="w-5 h-5" />}
         type="error"
@@ -140,9 +137,8 @@ export const showToast = {
   },
 
   default: (title: string) => {
-    toast.custom((t) => (
+    toast.custom(() => (
       <CustomToastContent
-        id={t}
         title={title}
         icon={<Info className="w-5 h-5" />}
         type="default"

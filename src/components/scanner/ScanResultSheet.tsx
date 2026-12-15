@@ -32,8 +32,6 @@ export interface ScanDraft {
   category: string | null
   // Foto do catálogo (já no Storage)
   imageUrl: string | null
-  // Foto tirada na hora ou escolhida na galeria
-  photo: File | null
 }
 
 export interface ScanResultValues {
@@ -70,11 +68,9 @@ export function ScanResultSheet({
     category: draft.category ?? DEFAULT_PRODUCT_CATEGORY,
     usage_frequency: 'both',
     status: 'closed',
-    photo: draft.photo
+    photo: null
   })
-  const [photoPreview, setPhotoPreview] = useState(() =>
-    draft.photo ? URL.createObjectURL(draft.photo) : draft.imageUrl
-  )
+  const [photoPreview, setPhotoPreview] = useState(draft.imageUrl)
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
