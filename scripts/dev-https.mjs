@@ -10,8 +10,8 @@
 // O celular precisa confiar na CA uma vez. O script serve o arquivo em
 // http://<ip>:3001/wms-dev-ca.crt para baixar pelo navegador do celular.
 //
-// Uso: npm run dev:https            (descobre o IP sozinho)
-//      DEV_HOST=192.168.0.3 npm run dev:https
+// Uso: bun run dev:https            (descobre o IP sozinho)
+//      DEV_HOST=192.168.0.3 bun run dev:https
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'

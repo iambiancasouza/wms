@@ -8,9 +8,9 @@ description: Runs pre-deploy checks (types, lint, build, Git and environment con
 Use this before committing or deploying to confirm the current changes will not break the production build.
 
 1. Analyze changes using `git status --short`, `git diff --stat`, and `git diff --cached --stat`. If nothing changed, compare `HEAD` with `origin/main` instead.
-2. Run the type check: `npx tsc --noEmit`.
-3. Run the linter on changed and untracked `.ts`/`.tsx` files: `npx eslint <files>`. Skip deleted files.
-4. Run the production build: `npm run build`. This mirrors what Vercel executes.
+2. Run the type check: `bunx tsc --noEmit`.
+3. Run the linter on changed and untracked `.ts`/`.tsx` files: `bunx eslint <files>`. Skip deleted files.
+4. Run the production build: `bun run build`. This mirrors what Vercel executes.
 5. If a `test` script exists in `package.json`, run it as well.
 6. Run the deploy consistency checks:
    - **Untracked imports:** for each untracked file (`??`), search for imports of it in tracked or changed files. If one exists, the file must be committed or the deploy will fail with "module not found".
@@ -21,7 +21,7 @@ Use this before committing or deploying to confirm the current changes will not 
 ## Safety
 
 - Do not modify, stage, or commit files. This skill only checks and reports.
-- Do not run `npm audit fix`, dependency upgrades, or any other command that changes files, unless the user explicitly asks.
+- Do not run `bun audit fix`, dependency upgrades, or any other command that changes files, unless the user explicitly asks.
 - Never print secrets or the contents of `.env*` files.
 
 ## Final Report

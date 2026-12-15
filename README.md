@@ -118,22 +118,22 @@ Mosaico dos favoritos, ordenado pelo uso em rotinas; o mais usado ganha destaque
 
 ## Como rodar localmente
 
-**Pré-requisitos:** Node.js 20+ e um projeto Supabase com o schema aplicado (veja [Banco de dados](#banco-de-dados)).
+**Pré-requisitos:** [Bun](https://bun.sh), Node.js 20+ (o Vitest precisa dele) e um projeto Supabase com o schema aplicado (veja [Banco de dados](#banco-de-dados)).
 
 ```bash
-npm install          # o lockfile versionado é o bun.lock: mantenha-o em dia ao mudar dependências
+bun install          # o lockfile versionado é o bun.lock: mantenha-o em dia ao mudar dependências
 # crie o .env.local com as variáveis da próxima seção
-npm run dev          # http://localhost:3000
+bun run dev          # http://localhost:3000
 ```
 
-> Em `localhost` o service worker não guarda cache. Para testar offline ou push, use `npm run build && npm run start` ou a Vercel.
+> Em `localhost` o service worker não guarda cache. Para testar offline ou push, use `bun run build && bun run start` ou a Vercel.
 
 ### Testar a câmera no celular
 
 O navegador só libera a câmera em `https` ou em `localhost`. Opções:
 
-- **`npm run dev:https`:** sobe o servidor em `https://<ip-da-rede>:3000`. Na primeira vez cria em `certificates/` (fora do Git) uma CA local, limitada a IPs de rede local, e serve o certificado em `http://<ip>:3001/wms-dev-ca.crt` para instalar uma vez no celular. Use `DEV_HOST=192.168.x.x` se o IP detectado estiver errado.
-- **Túnel https:** no VS Code, aba **Portas** › **Encaminhar uma porta** › `3000`, ou `npx cloudflared tunnel --url http://localhost:3000`. O `next.config.mjs` já libera esses domínios no modo dev. O endereço fica público enquanto o túnel existir: feche ao terminar.
+- **`bun run dev:https`:** sobe o servidor em `https://<ip-da-rede>:3000`. Na primeira vez cria em `certificates/` (fora do Git) uma CA local, limitada a IPs de rede local, e serve o certificado em `http://<ip>:3001/wms-dev-ca.crt` para instalar uma vez no celular. Use `DEV_HOST=192.168.x.x` se o IP detectado estiver errado.
+- **Túnel https:** no VS Code, aba **Portas** › **Encaminhar uma porta** › `3000`, ou `bunx cloudflared tunnel --url http://localhost:3000`. O `next.config.mjs` já libera esses domínios no modo dev. O endereço fica público enquanto o túnel existir: feche ao terminar.
 
 ## Variáveis de ambiente
 
@@ -152,7 +152,7 @@ O navegador só libera a câmera em `https` ou em `localhost`. Opções:
 | `SERPER_API_KEY` | Opcional: [Serper](https://serper.dev), busca da foto na internet | servidor |
 | `SERPAPI_API_KEY` | Opcional: [SerpApi](https://serpapi.com), reserva quando o Serper falha ou esgota | servidor |
 
-Para gerar as chaves VAPID: `npx web-push generate-vapid-keys`.
+Para gerar as chaves VAPID: `bunx web-push generate-vapid-keys`.
 
 > O `.env.local` é ignorado pelo Git. Nunca coloque chaves em commits ou na documentação. Toda variável nova também precisa ser configurada na Vercel.
 
@@ -160,13 +160,13 @@ Para gerar as chaves VAPID: `npx web-push generate-vapid-keys`.
 
 | Comando | Descrição |
 | --- | --- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run dev:https` | Servidor de desenvolvimento em https na rede local (câmera no celular) |
-| `npm run build` | Build de produção (o que a Vercel executa) |
-| `npm run start` | Sobe a build de produção |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | Checagem de tipos |
-| `npm test` / `npm run test:watch` | Testes (Vitest), uma vez ou em modo observação |
+| `bun run dev` | Servidor de desenvolvimento |
+| `bun run dev:https` | Servidor de desenvolvimento em https na rede local (câmera no celular) |
+| `bun run build` | Build de produção (o que a Vercel executa) |
+| `bun run start` | Sobe a build de produção |
+| `bun run lint` | ESLint |
+| `bunx tsc --noEmit` | Checagem de tipos |
+| `bun run test` / `bun run test:watch` | Testes (Vitest), uma vez ou em modo observação |
 
 Os testes ficam ao lado de cada módulo (`*.test.ts`) e cobrem as funções puras de `src/lib`: datas, sequência, status de procedimentos, horários de lembretes, preços, categorias, duração dos produtos, autenticação, catálogo e reconhecimento de produtos. Rodam com o fuso fixo em `America/Sao_Paulo` (`vitest.config.mts`). Telas e fluxos devem ser conferidos no navegador.
 

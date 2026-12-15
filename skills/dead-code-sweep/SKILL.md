@@ -48,7 +48,7 @@ For each file in scope, look for:
 - **Commented-out code, debug `console.log`, finished TODOs.**
 - **Duplicated constants or lists:** prefer the single source, for example `PRODUCT_CATEGORIES`.
 
-Unused local variables and imports are already caught by `npx eslint`.
+Unused local variables and imports are already caught by `bunx eslint`.
 
 ## 4. Review comments
 
@@ -82,13 +82,13 @@ Also keep JSDoc on shared functions and `eslint-disable` or `@ts-` directives. I
 Run all of these and fix anything that breaks:
 
 ```bash
-npx tsc --noEmit
-npx eslint <changed files>
-npm test
+bunx tsc --noEmit
+bunx eslint <changed files>
+bun run test
 node skills/dead-code-sweep/find-unused.mjs   # should report nothing new
 ```
 
-Also run `npm run build` when CSS, config files or dependencies changed.
+Also run `bun run build` when CSS, config files or dependencies changed.
 
 ## Safety
 
