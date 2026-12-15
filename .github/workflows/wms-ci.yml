@@ -1,0 +1,46 @@
+# Roda lint, checagem de tipos e testes a cada push e pull request.
+# Um ✓ verde no commit mostra que o código está íntegro.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Um push novo cancela a execução anterior do mesmo branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Só precisa ler o código.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.6
+
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      # O Next gera os tipos globais das rotas (PageProps, LayoutProps)
+      # antes do tsc; sem isso a checagem de tipos falha.
+      - name: Checagem de tipos
+        run: |
+          bunx next typegen
+          bunx tsc --noEmit
+
+      - name: Testes
+        run: bun run test
