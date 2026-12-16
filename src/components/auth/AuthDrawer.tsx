@@ -14,7 +14,7 @@ export function AuthDrawer({ isOpen, onClose, sectionName }: AuthDrawerProps) {
   const mensagensPersonalizadas: Record<string, string> = {
     'Favoritos': 'Faça login ou crie sua conta para ver seus favoritos.',
     'Rotina': 'Faça login ou crie sua conta para registrar sua rotina.',
-    'Coleção': 'Faça login ou crie sua conta para ver seu arsenal de auto-cuidado.'
+    'Coleção': 'Faça login ou crie sua conta para ver seu arsenal de autocuidado.'
   }
 
   const mensagem = mensagensPersonalizadas[sectionName] || 'Para acessar essa seção, faça login ou crie sua conta. :)'
