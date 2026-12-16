@@ -54,7 +54,7 @@ export function DesktopShell() {
           />
 
           <p className="text-lg text-gray-500">
-            O seu auto cuidado em um só lugar
+            O seu autocuidado em um só lugar
           </p>
 
           <div className="flex items-center gap-5 rounded-[28px] border-2 border-white/70 bg-[radial-gradient(ellipse_at_center,rgba(142,197,160,0.12)_0%,rgba(255,255,255,0.72)_70%)] backdrop-blur-lg shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_8px_24px_rgba(58,107,77,0.07)] p-[18px]">
