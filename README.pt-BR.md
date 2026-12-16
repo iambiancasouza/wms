@@ -2,6 +2,8 @@
 
 <p><a href="README.md"><img alt="Switch to English" src="https://img.shields.io/badge/EN-6B7280?style=for-the-badge"></a> <img alt="PT-BR" src="https://img.shields.io/badge/PT--BR-3A6B4D?style=for-the-badge"></p>
 
+![Capa do WMS: o app na moldura de celular, ao lado do QR code para abrir no telefone](screenshots/00-cover.jpg)
+
 PWA para organizar o autocuidado com a pele: coleção de produtos, rotinas da manhã e da noite, procedimentos estéticos, favoritos, histórico de produtos terminados e o registro diário de como a pele está.
 
 Feito para o celular: pode ser instalado na tela inicial, envia lembretes por push, funciona com tela própria quando está sem internet e cadastra produtos pela câmera com IA integrada (código de barras ou foto da embalagem). Em telas grandes, o app aparece numa moldura com largura de celular, ao lado de um QR code para abrir no telefone.
@@ -10,6 +12,7 @@ Feito para o celular: pode ser instalado na tela inicial, envia lembretes por pu
 
 ## Sumário
 
+- [Telas](#telas)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
 - [Como rodar localmente](#como-rodar-localmente)
@@ -22,6 +25,17 @@ Feito para o celular: pode ser instalado na tela inicial, envia lembretes por pu
 - [Convenções](#convenções)
 - [Pontos de atenção](#pontos-de-atenção)
 - [Licença](#licença)
+
+## Telas
+
+Clique numa imagem para ampliar.
+
+| | |
+| --- | --- |
+| **Primeiro acesso**<br>[![Splash, boas-vindas, login e cadastro](screenshots/01-first-access.jpg)](screenshots/01-first-access.jpg) | **Início**<br>[![Início, convite para instalar o app, estado da pele e notificações](screenshots/02-home.jpg)](screenshots/02-home.jpg) |
+| **Cadastro com IA**<br>[![Foto da embalagem, leitura por IA e produto reconhecido](screenshots/03-ai-product-scan.jpg)](screenshots/03-ai-product-scan.jpg) | **Registro de rotina**<br>[![Rotina de hoje, edição da rotina e linha do tempo com a sequência de dias](screenshots/04-routine-log.jpg)](screenshots/04-routine-log.jpg) |
+| **Minha coleção**<br>[![Produtos da coleção, menu de adicionar e filtro por categoria](screenshots/05-my-collection.jpg)](screenshots/05-my-collection.jpg) | **Gestão de produtos**<br>[![Edição de produto, avaliação ao terminar e histórico de terminados](screenshots/06-product-management.jpg)](screenshots/06-product-management.jpg) |
+| **Favoritos e perfil**<br>[![Mosaico de favoritos e perfil com resumo e produtos mais usados](screenshots/07-favorites-and-profile.jpg)](screenshots/07-favorites-and-profile.jpg) | **Notificações push**<br>[![Simulação dos lembretes chegando na tela bloqueada e na tela inicial do celular, com o app fechado](screenshots/08-push-notifications.jpg)](screenshots/08-push-notifications.jpg) |
 
 ## Funcionalidades
 
@@ -182,6 +196,7 @@ Os testes ficam ao lado de cada módulo (`*.test.ts`) e cobrem as funções pura
 ├── scripts/dev-https.mjs  # Servidor https local para testar a câmera no celular
 ├── skills/                # Instruções do assistente de código (commit, checagens, limpeza)
 ├── docs/                  # Documentação complementar
+├── screenshots/           # Imagens das telas usadas nos READMEs
 ├── supabase/migrations/   # Migrações SQL versionadas
 └── src/
     ├── app/               # Rotas (App Router), manifest, robots, sitemap

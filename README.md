@@ -2,6 +2,8 @@
 
 <p><img alt="EN" src="https://img.shields.io/badge/EN-3A6B4D?style=for-the-badge"> <a href="README.pt-BR.md"><img alt="Mudar para português" src="https://img.shields.io/badge/PT--BR-6B7280?style=for-the-badge"></a></p>
 
+![WMS cover: the app in a phone frame next to the QR code for opening it on a phone](screenshots/00-cover.jpg)
+
 A PWA for organizing skincare: a product collection, morning and night routines, aesthetic procedures, favorites, a history of finished products and a daily log of how your skin is doing.
 
 Built for phones: it can be installed on the home screen, sends push reminders, shows its own screen when offline and adds products through the camera with built-in AI (barcode or a photo of the packaging). On large screens, the app appears inside a phone-width frame, next to a QR code for opening it on a phone.
@@ -12,6 +14,7 @@ The app's interface is in Brazilian Portuguese.
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Running locally](#running-locally)
@@ -23,6 +26,17 @@ The app's interface is in Brazilian Portuguese.
 - [Deployment](#deployment)
 - [Known limitations](#known-limitations)
 - [License](#license)
+
+## Screenshots
+
+Click an image to enlarge it.
+
+| | |
+| --- | --- |
+| **First access**<br>[![Splash screen, welcome page, sign-in and sign-up](screenshots/01-first-access.jpg)](screenshots/01-first-access.jpg) | **Home**<br>[![Home, app install prompt, skin mood and notifications panel](screenshots/02-home.jpg)](screenshots/02-home.jpg) |
+| **Adding products with AI**<br>[![Packaging photo, AI reading and the recognized product](screenshots/03-ai-product-scan.jpg)](screenshots/03-ai-product-scan.jpg) | **Logging a routine**<br>[![Today's routine, routine editing and timeline with the day streak](screenshots/04-routine-log.jpg)](screenshots/04-routine-log.jpg) |
+| **My collection**<br>[![Products in the collection, add menu and category filter](screenshots/05-my-collection.jpg)](screenshots/05-my-collection.jpg) | **Managing products**<br>[![Product editing, review when finishing a product and finished products history](screenshots/06-product-management.jpg)](screenshots/06-product-management.jpg) |
+| **Favorites and profile**<br>[![Favorites mosaic and profile with summary and most used products](screenshots/07-favorites-and-profile.jpg)](screenshots/07-favorites-and-profile.jpg) | **Push notifications**<br>[![Simulation of reminders arriving on the phone's lock screen and home screen with the app closed](screenshots/08-push-notifications.jpg)](screenshots/08-push-notifications.jpg) |
 
 ## Features
 
@@ -183,6 +197,7 @@ Tests live next to each module (`*.test.ts`) and cover the pure functions in `sr
 ├── scripts/dev-https.mjs  # Local https server for testing the camera on a phone
 ├── skills/                # Instructions for the coding assistant (commits, checks, cleanup)
 ├── docs/                  # Additional documentation
+├── screenshots/           # Screen images used in the READMEs
 ├── supabase/migrations/   # Versioned SQL migrations
 └── src/
     ├── app/               # Routes (App Router), manifest, robots, sitemap
